@@ -2,28 +2,28 @@
 /**
  * Offer Links → Settings.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker\Admin;
+namespace BignallOL\Admin;
 
-use AffLinkCloaker\Links;
-use AffLinkCloaker\Settings;
-use AffLinkCloaker\Sources\WarriorPlus\ApiClient;
-use AffLinkCloaker\Vendor\Bignall\WPFoundation\Plugin;
+use BignallOL\Links;
+use BignallOL\Settings;
+use BignallOL\Sources\WarriorPlus\ApiClient;
+use BignallOL\Vendor\Bignall\WPFoundation\Plugin;
 
 final class SettingsPage {
 
-	public const SLUG = 'alc-settings';
+	public const SLUG = 'bignall-ol-settings';
 
 	private static Plugin $plugin;
 
 	public static function init( Plugin $plugin ): void {
 		self::$plugin = $plugin;
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
-		add_action( 'admin_post_alc_test_api', array( self::class, 'handleTest' ) );
+		add_action( 'admin_post_bignall_ol_test_api', array( self::class, 'handleTest' ) );
 		add_filter( 'plugin_action_links_' . $plugin->basename(), array( self::class, 'pluginLinks' ) );
 		add_filter( 'plugin_row_meta', array( self::class, 'rowMeta' ), 10, 2 );
 	}
@@ -33,7 +33,7 @@ final class SettingsPage {
 	}
 
 	public static function menu(): void {
-		add_submenu_page( 'edit.php?post_type=' . Links::POST_TYPE, __( 'Offer Link Cloaker Settings', 'offer-link-cloaker' ), __( 'Settings', 'offer-link-cloaker' ), 'manage_options', self::SLUG, array( self::class, 'render' ) );
+		add_submenu_page( 'edit.php?post_type=' . Links::POST_TYPE, __( 'Offer Links Settings', 'bignall-offer-links' ), __( 'Settings', 'bignall-offer-links' ), 'manage_options', self::SLUG, array( self::class, 'render' ) );
 	}
 
 	/**
@@ -41,7 +41,7 @@ final class SettingsPage {
 	 * @return array<string, string>
 	 */
 	public static function pluginLinks( array $links ): array {
-		array_unshift( $links, '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Settings', 'offer-link-cloaker' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Settings', 'bignall-offer-links' ) . '</a>' );
 		return $links;
 	}
 
@@ -54,20 +54,13 @@ final class SettingsPage {
 	 */
 	public static function rowMeta( array $meta, string $file ): array {
 		if ( $file === self::$plugin->basename() && ! self::proActive() ) {
-			$meta[] = self::external( self::PRO_URL, __( 'Recommendation Shelf Affiliate Tools', 'offer-link-cloaker' ) );
+			$meta[] = self::external( self::PRO_URL, __( 'Recommendation Shelf Affiliate Tools', 'bignall-offer-links' ) );
 		}
 		return $meta;
 	}
 
 	private const WTB_URL = 'https://rbcreativesolutions.net/bignall-recommendation-shelf/';
 	private const PRO_URL = 'https://rbcreativesolutions.net/bignall-recommendation-shelf-affiliate-tools/';
-
-	private static function active( string $file ): bool {
-		if ( ! function_exists( 'is_plugin_active' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-		return is_plugin_active( $file );
-	}
 
 	/** Pro is loaded. Checked by class, so it doesn't depend on Pro's folder name. */
 	private static function proActive(): bool {
@@ -79,7 +72,7 @@ final class SettingsPage {
 			'<a href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a>',
 			esc_url( $url ),
 			esc_html( $text ),
-			esc_html__( '(opens in a new tab)', 'offer-link-cloaker' )
+			esc_html__( '(opens in a new tab)', 'bignall-offer-links' )
 		);
 	}
 
@@ -88,22 +81,22 @@ final class SettingsPage {
 		if ( self::proActive() ) {
 			return;
 		}
-		$wtb = self::active( 'bignall-recommendation-shelf/bignall-recommendation-shelf.php' ) || self::active( 'where-to-buy/where-to-buy.php' );
+		$wtb = is_plugin_active( 'bignall-recommendation-shelf/bignall-recommendation-shelf.php' ) || is_plugin_active( 'where-to-buy/where-to-buy.php' );
 		?>
-		<p class="alc-companions">
+		<p class="bignall-ol-companions">
 			<?php
 			if ( ! $wtb ) {
 				printf(
 					/* translators: %s: link to Recommendation Shelf. */
-					esc_html__( 'Recommending products? %s (free) shows a photo, a short description and a button for each store, and can use these cloaked links.', 'offer-link-cloaker' ),
-					self::external( self::WTB_URL, __( 'Recommendation Shelf', 'offer-link-cloaker' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in external().
+					esc_html__( 'Recommending products? %s (free) shows a photo, a short description and a button for each store, and can use these cloaked links.', 'bignall-offer-links' ),
+					self::external( self::WTB_URL, __( 'Recommendation Shelf', 'bignall-offer-links' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in external().
 				);
 				echo ' ';
 			}
 			printf(
 				/* translators: %s: link to Recommendation Shelf Affiliate Tools. */
-				esc_html__( '%s turns your WarriorPlus and JVZoo offers into Recommendation Shelf items in one step and counts clicks for each item.', 'offer-link-cloaker' ),
-				self::external( self::PRO_URL, __( 'Recommendation Shelf Affiliate Tools', 'offer-link-cloaker' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in external().
+				esc_html__( '%s turns your WarriorPlus and JVZoo offers into Recommendation Shelf items in one step and counts clicks for each item.', 'bignall-offer-links' ),
+				self::external( self::PRO_URL, __( 'Recommendation Shelf Affiliate Tools', 'bignall-offer-links' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in external().
 			);
 			?>
 		</p>
@@ -112,15 +105,15 @@ final class SettingsPage {
 
 	public static function handleTest(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do that.', 'offer-link-cloaker' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do that.', 'bignall-offer-links' ), 403 );
 		}
-		check_admin_referer( 'alc_test_api' );
+		check_admin_referer( 'bignall_ol_test_api' );
 
 		$r = ( new ApiClient( Settings::warriorPlusApiKey() ) )->get( '/affiliate_requests', array( 'as' => 'affiliate', 'limit' => 1 ) );
 		if ( is_wp_error( $r ) ) {
 			Notices::flash( 'error', $r->get_error_message() );
 		} else {
-			Notices::flash( 'success', __( 'Connected to WarriorPlus. Your API key works.', 'offer-link-cloaker' ) );
+			Notices::flash( 'success', __( 'Connected to WarriorPlus. Your API key works.', 'bignall-offer-links' ) );
 		}
 		wp_safe_redirect( self::url() );
 		exit;
@@ -129,7 +122,7 @@ final class SettingsPage {
 	public static function render(): void {
 		$s         = Settings::all();
 		$name      = Settings::OPTION;
-		$key_const = defined( Settings::API_KEY_CONSTANT );
+		$key_const = defined( Settings::API_KEY_CONSTANT ) || defined( 'ALC_WARRIORPLUS_API_KEY' );
 		$has_key   = '' !== Settings::warriorPlusApiKey();
 		$flag      = static function ( string $key, string $label ) use ( $s, $name ): void {
 			printf(
@@ -142,28 +135,28 @@ final class SettingsPage {
 		};
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Offer Link Cloaker Settings', 'offer-link-cloaker' ); ?></h1>
+			<h1><?php esc_html_e( 'Offer Links Settings', 'bignall-offer-links' ); ?></h1>
 			<form method="post" action="options.php">
 				<?php settings_fields( Settings::GROUP ); ?>
 
 				<h2>WarriorPlus</h2>
 				<table class="form-table">
 					<tr>
-						<th><label for="alc_wp_api_key"><?php esc_html_e( 'API key', 'offer-link-cloaker' ); ?></label></th>
+						<th><label for="bignall_ol_wp_api_key"><?php esc_html_e( 'API key', 'bignall-offer-links' ); ?></label></th>
 						<td>
 							<?php if ( $key_const ) : ?>
-								<p><?php echo wp_kses_post( sprintf( /* translators: %s: constant name */ __( 'Set in <code>wp-config.php</code> with <code>%s</code>.', 'offer-link-cloaker' ), Settings::API_KEY_CONSTANT ) ); ?></p>
+								<p><?php echo wp_kses_post( sprintf( /* translators: %s: constant name */ __( 'Set in <code>wp-config.php</code> with <code>%s</code>.', 'bignall-offer-links' ), defined( Settings::API_KEY_CONSTANT ) ? Settings::API_KEY_CONSTANT : 'ALC_WARRIORPLUS_API_KEY' ) ); ?></p>
 							<?php else : ?>
-								<input type="password" id="alc_wp_api_key" name="<?php echo esc_attr( $name ); ?>[wp_api_key]" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $has_key ? esc_attr__( 'Saved – leave blank to keep', 'offer-link-cloaker' ) : ''; ?>" />
+								<input type="password" id="bignall_ol_wp_api_key" name="<?php echo esc_attr( $name ); ?>[wp_api_key]" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $has_key ? esc_attr__( 'Saved – leave blank to keep', 'bignall-offer-links' ) : ''; ?>" />
 								<?php if ( $has_key ) : ?>
-									<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[wp_api_key_clear]" value="1" /> <?php esc_html_e( 'Remove saved key', 'offer-link-cloaker' ); ?></label>
+									<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[wp_api_key_clear]" value="1" /> <?php esc_html_e( 'Remove saved key', 'bignall-offer-links' ); ?></label>
 								<?php endif; ?>
 								<p class="description">
 									<?php
 									echo wp_kses_post(
 										sprintf(
 											/* translators: 1: URL, 2: constant name */
-											__( 'Get it from <a href="%1$s" target="_blank" rel="noopener">WarriorPlus → My Account → API Key</a>. To keep it out of the database, define <code>%2$s</code> in wp-config.php instead.', 'offer-link-cloaker' ),
+											__( 'Get it from <a href="%1$s" target="_blank" rel="noopener">WarriorPlus → My Account → API Key</a>. To keep it out of the database, define <code>%2$s</code> in wp-config.php instead.', 'bignall-offer-links' ),
 											'https://warriorplus.com/account/api',
 											Settings::API_KEY_CONSTANT
 										)
@@ -174,36 +167,36 @@ final class SettingsPage {
 						</td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'Sync', 'offer-link-cloaker' ); ?></th>
+						<th><?php esc_html_e( 'Sync', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
-							$flag( 'auto_sync', __( 'Check my offers twice a day and update links (new affiliate URLs, renamed offers, paused or ended offers)', 'offer-link-cloaker' ) );
-							$flag( 'auto_create', __( 'Also create links automatically for newly approved offers', 'offer-link-cloaker' ) );
+							$flag( 'auto_sync', __( 'Check my offers twice a day and update links (new affiliate URLs, renamed offers, paused or ended offers)', 'bignall-offer-links' ) );
+							$flag( 'auto_create', __( 'Also create links automatically for newly approved offers', 'bignall-offer-links' ) );
 							?>
 						</td>
 					</tr>
 				</table>
 
-				<h2><?php esc_html_e( 'Links', 'offer-link-cloaker' ); ?></h2>
+				<h2><?php esc_html_e( 'Links', 'bignall-offer-links' ); ?></h2>
 				<table class="form-table">
 					<tr>
-						<th><label for="alc_prefix"><?php esc_html_e( 'Link prefix', 'offer-link-cloaker' ); ?></label></th>
+						<th><label for="bignall_ol_prefix"><?php esc_html_e( 'Link prefix', 'bignall-offer-links' ); ?></label></th>
 						<td>
-							<code><?php echo esc_html( trailingslashit( home_url() ) ); ?></code><input type="text" id="alc_prefix" name="<?php echo esc_attr( $name ); ?>[prefix]" value="<?php echo esc_attr( (string) $s['prefix'] ); ?>" class="small-text" /><code>/your-slug/</code>
-							<p class="description"><?php esc_html_e( 'Changing this breaks links you have already shared elsewhere.', 'offer-link-cloaker' ); ?></p>
+							<code><?php echo esc_html( trailingslashit( home_url() ) ); ?></code><input type="text" id="bignall_ol_prefix" name="<?php echo esc_attr( $name ); ?>[prefix]" value="<?php echo esc_attr( (string) $s['prefix'] ); ?>" class="small-text" /><code>/your-slug/</code>
+							<p class="description"><?php esc_html_e( 'Changing this breaks links you have already shared elsewhere.', 'bignall-offer-links' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th><label for="alc_inactive_url"><?php esc_html_e( 'Fallback URL', 'offer-link-cloaker' ); ?></label></th>
+						<th><label for="bignall_ol_inactive_url"><?php esc_html_e( 'Fallback URL', 'bignall-offer-links' ); ?></label></th>
 						<td>
-							<input type="url" id="alc_inactive_url" name="<?php echo esc_attr( $name ); ?>[inactive_url]" value="<?php echo esc_attr( (string) $s['inactive_url'] ); ?>" class="large-text" placeholder="https://" />
-							<p class="description"><?php esc_html_e( 'Where to send clicks on links to offers you can no longer earn from (you were paused or banned, or the offer ended). Leave blank to keep sending them to the offer.', 'offer-link-cloaker' ); ?></p>
+							<input type="url" id="bignall_ol_inactive_url" name="<?php echo esc_attr( $name ); ?>[inactive_url]" value="<?php echo esc_attr( (string) $s['inactive_url'] ); ?>" class="large-text" placeholder="https://" />
+							<p class="description"><?php esc_html_e( 'Where to send clicks on links to offers you can no longer earn from (you were paused or banned, or the offer ended). Leave blank to keep sending them to the offer.', 'bignall-offer-links' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th><label for="alc_redirect"><?php esc_html_e( 'Default redirect', 'offer-link-cloaker' ); ?></label></th>
+						<th><label for="bignall_ol_redirect"><?php esc_html_e( 'Default redirect', 'bignall-offer-links' ); ?></label></th>
 						<td>
-							<select id="alc_redirect" name="<?php echo esc_attr( $name ); ?>[redirect_type]">
+							<select id="bignall_ol_redirect" name="<?php echo esc_attr( $name ); ?>[redirect_type]">
 								<?php foreach ( Settings::redirectTypes() as $code => $label ) : ?>
 									<option value="<?php echo esc_attr( (string) $code ); ?>" <?php selected( (int) $s['redirect_type'], $code ); ?>><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
@@ -211,28 +204,28 @@ final class SettingsPage {
 						</td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'Shortcode links', 'offer-link-cloaker' ); ?></th>
+						<th><?php esc_html_e( 'Shortcode links', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
-							$flag( 'nofollow', __( 'Add rel="nofollow"', 'offer-link-cloaker' ) );
-							$flag( 'sponsored', __( 'Add rel="sponsored" (Google’s recommendation for affiliate links)', 'offer-link-cloaker' ) );
-							$flag( 'new_tab', __( 'Open in a new tab', 'offer-link-cloaker' ) );
+							$flag( 'nofollow', __( 'Add rel="nofollow"', 'bignall-offer-links' ) );
+							$flag( 'sponsored', __( 'Add rel="sponsored" (Google’s recommendation for affiliate links)', 'bignall-offer-links' ) );
+							$flag( 'new_tab', __( 'Open in a new tab', 'bignall-offer-links' ) );
 							?>
 						</td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'Tracking', 'offer-link-cloaker' ); ?></th>
+						<th><?php esc_html_e( 'Tracking', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
-							$flag( 'track_clicks', __( 'Count clicks', 'offer-link-cloaker' ) );
-							$flag( 'ignore_bots', __( 'Ignore bots and link previews', 'offer-link-cloaker' ) );
-							$flag( 'pass_query', __( 'Pass query-string parameters through to the destination', 'offer-link-cloaker' ) );
+							$flag( 'track_clicks', __( 'Count clicks', 'bignall-offer-links' ) );
+							$flag( 'ignore_bots', __( 'Ignore bots and link previews', 'bignall-offer-links' ) );
+							$flag( 'pass_query', __( 'Pass query-string parameters through to the destination', 'bignall-offer-links' ) );
 							?>
 						</td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'Uninstall', 'offer-link-cloaker' ); ?></th>
-						<td><?php $flag( 'remove_data', __( 'Delete all links, click history and settings when the plugin is deleted', 'offer-link-cloaker' ) ); ?></td>
+						<th><?php esc_html_e( 'Uninstall', 'bignall-offer-links' ); ?></th>
+						<td><?php $flag( 'remove_data', __( 'Delete all links, click history and settings when the plugin is deleted', 'bignall-offer-links' ) ); ?></td>
 					</tr>
 				</table>
 				<?php submit_button(); ?>
@@ -240,9 +233,9 @@ final class SettingsPage {
 
 			<?php if ( $has_key ) : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="alc_test_api" />
-					<?php wp_nonce_field( 'alc_test_api' ); ?>
-					<?php submit_button( __( 'Test WarriorPlus connection', 'offer-link-cloaker' ), 'secondary', 'submit', false ); ?>
+					<input type="hidden" name="action" value="bignall_ol_test_api" />
+					<?php wp_nonce_field( 'bignall_ol_test_api' ); ?>
+					<?php submit_button( __( 'Test WarriorPlus connection', 'bignall-offer-links' ), 'secondary', 'submit', false ); ?>
 				</form>
 			<?php endif; ?>
 

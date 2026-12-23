@@ -2,14 +2,14 @@
 /**
  * Data migrations, run by WP Foundation on upgrade.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
-use AffLinkCloaker\Vendor\Bignall\WPFoundation\Plugin;
+use BignallOL\Vendor\Bignall\WPFoundation\Plugin;
 
 final class Migrations {
 
@@ -46,7 +46,7 @@ final class Migrations {
 			unset( $settings['wp_affiliate_id'] );
 			update_option( Settings::OPTION, $settings );
 		}
-		delete_option( 'alc_db_version' );
-		delete_option( 'alc_flush_rewrites' );
+		delete_option( 'bignall_ol_db_version' );
+		delete_option( 'bignall_ol_flush_rewrites' );
 	}
 }

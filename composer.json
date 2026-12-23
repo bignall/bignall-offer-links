@@ -1,35 +1,37 @@
 {
-	"name": "arbe/offer-link-cloaker",
-	"description": "Import affiliate offers (WarriorPlus first) and turn them into cloaked, trackable redirect links.",
-	"homepage": "https://bignall.github.io/offer-link-cloaker/",
+	"name": "arbe/bignall-offer-links",
+	"description": "Bignall Offer Links: import affiliate offers and turn them into short, cloaked, trackable redirect links.",
+	"homepage": "https://bignall.github.io/bignall-offer-links/",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require": {
 		"php": ">=8.1",
-		"bignall/wp-foundation": "^0.1.1"
+		"bignall/wp-foundation": "^0.1.11"
 	},
 	"require-dev": {
-		"brianhenryie/strauss": "^0.19"
+		"phpunit/phpunit": "^10.5"
 	},
 	"autoload": {
 		"psr-4": {
-			"AffLinkCloaker\\": "src/"
+			"BignallOL\\": "src/"
 		}
 	},
 	"extra": {
 		"strauss": {
 			"target_directory": "vendor-prefixed",
-			"namespace_prefix": "AffLinkCloaker\\Vendor\\",
-			"classmap_prefix": "AffLinkCloaker_Vendor_",
+			"namespace_prefix": "BignallOL\\Vendor\\",
+			"classmap_prefix": "BignallOL_Vendor_",
 			"packages": [
 				"bignall/wp-foundation"
 			],
-			"delete_vendor_packages": true
+			"delete_vendor_packages": true,
+			"update_call_sites": false
 		}
 	},
 	"scripts": {
 		"prefix-namespaces": [
-			"strauss",
+			"@composer --working-dir=tools/strauss install --no-interaction --no-progress",
+			"@php tools/strauss/strauss.php",
 			"@composer dump-autoload"
 		],
 		"post-install-cmd": [
@@ -37,7 +39,8 @@
 		],
 		"post-update-cmd": [
 			"@prefix-namespaces"
-		]
+		],
+		"test": "phpunit"
 	},
 	"config": {
 		"platform": {

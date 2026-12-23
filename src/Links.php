@@ -2,31 +2,31 @@
 /**
  * The "Offer Link" post type, its meta and lookups.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
 final class Links {
 
-	public const POST_TYPE = 'alc_link';
-	public const TAXONOMY  = 'alc_link_category';
+	public const POST_TYPE = 'bignall_ol_link';
+	public const TAXONOMY  = 'bignall_ol_category';
 
 	/** Offer states that mean the affiliate link no longer pays. */
 	public const DEAD_STATUSES = array( 'BANNED', 'DENIED', 'PAUSED', 'REQUEST' );
 
 	public const META = array(
-		'target_url'     => '_alc_target_url',     // The real affiliate URL; where the cloaked link goes.
-		'source'         => '_alc_source',         // e.g. "warriorplus", or "" for manual links.
-		'offer_id'       => '_alc_offer_id',       // Network offer ID, e.g. "offer_jkkla93".
-		'request_id'     => '_alc_request_id',     // WarriorPlus affiliate request ID, e.g. "affreq_f81ks3".
-		'request_status' => '_alc_request_status', // ACTIVE, PAUSED, BANNED, DENIED, REQUEST.
-		'offer_status'   => '_alc_offer_status',   // active / inactive.
-		'vendor'         => '_alc_vendor',
-		'synced_at'      => '_alc_synced_at',
-		'redirect_type'  => '_alc_redirect_type',
+		'target_url'     => '_bignall_ol_target_url',     // The real affiliate URL; where the cloaked link goes.
+		'source'         => '_bignall_ol_source',         // e.g. "warriorplus", or "" for manual links.
+		'offer_id'       => '_bignall_ol_offer_id',       // Network offer ID, e.g. "offer_jkkla93".
+		'request_id'     => '_bignall_ol_request_id',     // WarriorPlus affiliate request ID, e.g. "affreq_f81ks3".
+		'request_status' => '_bignall_ol_request_status', // ACTIVE, PAUSED, BANNED, DENIED, REQUEST.
+		'offer_status'   => '_bignall_ol_offer_status',   // active / inactive.
+		'vendor'         => '_bignall_ol_vendor',
+		'synced_at'      => '_bignall_ol_synced_at',
+		'redirect_type'  => '_bignall_ol_redirect_type',
 	);
 
 	public static function init(): void {
@@ -39,17 +39,17 @@ final class Links {
 			self::POST_TYPE,
 			array(
 				'labels'          => array(
-					'name'               => __( 'Offer Links', 'offer-link-cloaker' ),
-					'singular_name'      => __( 'Offer Link', 'offer-link-cloaker' ),
-					'add_new_item'       => __( 'Add Offer Link', 'offer-link-cloaker' ),
-					'edit_item'          => __( 'Edit Offer Link', 'offer-link-cloaker' ),
-					'new_item'           => __( 'New Offer Link', 'offer-link-cloaker' ),
-					'view_item'          => __( 'View Offer Link', 'offer-link-cloaker' ),
-					'search_items'       => __( 'Search Offer Links', 'offer-link-cloaker' ),
-					'not_found'          => __( 'No offer links yet. Import your affiliate offers to get started.', 'offer-link-cloaker' ),
-					'not_found_in_trash' => __( 'No offer links in the Trash.', 'offer-link-cloaker' ),
-					'all_items'          => __( 'All Offer Links', 'offer-link-cloaker' ),
-					'menu_name'          => __( 'Offer Links', 'offer-link-cloaker' ),
+					'name'               => __( 'Offer Links', 'bignall-offer-links' ),
+					'singular_name'      => __( 'Offer Link', 'bignall-offer-links' ),
+					'add_new_item'       => __( 'Add Offer Link', 'bignall-offer-links' ),
+					'edit_item'          => __( 'Edit Offer Link', 'bignall-offer-links' ),
+					'new_item'           => __( 'New Offer Link', 'bignall-offer-links' ),
+					'view_item'          => __( 'View Offer Link', 'bignall-offer-links' ),
+					'search_items'       => __( 'Search Offer Links', 'bignall-offer-links' ),
+					'not_found'          => __( 'No offer links yet. Import your affiliate offers to get started.', 'bignall-offer-links' ),
+					'not_found_in_trash' => __( 'No offer links in the Trash.', 'bignall-offer-links' ),
+					'all_items'          => __( 'All Offer Links', 'bignall-offer-links' ),
+					'menu_name'          => __( 'Offer Links', 'bignall-offer-links' ),
 				),
 				'public'          => false,
 				'show_ui'         => true,
@@ -68,8 +68,8 @@ final class Links {
 			self::POST_TYPE,
 			array(
 				'labels'            => array(
-					'name'          => __( 'Link Categories', 'offer-link-cloaker' ),
-					'singular_name' => __( 'Link Category', 'offer-link-cloaker' ),
+					'name'          => __( 'Link Categories', 'bignall-offer-links' ),
+					'singular_name' => __( 'Link Category', 'bignall-offer-links' ),
 				),
 				'public'            => false,
 				'show_ui'           => true,
@@ -101,9 +101,9 @@ final class Links {
 			$path = Settings::get( 'prefix' ) . '/' . $post->post_name . ( '' !== $subid ? '/' . $subid : '' );
 			return home_url( user_trailingslashit( $path ) );
 		}
-		$args = array( 'alc' => $post->post_name );
+		$args = array( 'bignall_ol' => $post->post_name );
 		if ( '' !== $subid ) {
-			$args['alc_subid'] = $subid;
+			$args['bignall_ol_subid'] = $subid;
 		}
 		return add_query_arg( $args, home_url( '/' ) );
 	}
@@ -138,8 +138,7 @@ final class Links {
 		 * @param int    $post_id Link ID.
 		 * @param string $subid   Sub-ID from the cloaked URL, or ''.
 		 */
-		$url = (string) apply_filters_deprecated( 'alc_destination_url', array( $url, $post_id, $subid ), '0.5.1', 'offer_link_cloaker_destination_url' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Old name, kept working for existing code.
-		$url = (string) apply_filters( 'offer_link_cloaker_destination_url', $url, $post_id, $subid );
+		$url = (string) apply_filters( 'bignall_ol_destination_url', $url, $post_id, $subid );
 
 		return self::isValidDestination( $url ) ? $url : '';
 	}

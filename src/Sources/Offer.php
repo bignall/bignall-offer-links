@@ -2,12 +2,12 @@
 /**
  * An affiliate offer as read from a source, normalised across networks.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker\Sources;
+namespace BignallOL\Sources;
 
 final class Offer {
 

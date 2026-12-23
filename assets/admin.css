@@ -1,26 +1,26 @@
-.alc-copy { display: inline-flex; gap: 4px; align-items: center; max-width: 100%; }
-.alc-copy input { font-family: monospace; font-size: 12px; width: 260px; max-width: 100%; }
-.alc-form { table-layout: fixed; }
-.alc-form th { width: 120px; }
-.alc-form td { overflow-wrap: anywhere; }
-.alc-form .alc-copy { display: flex; }
-.alc-form .alc-copy input { flex: 0 1 420px; min-width: 0; }
-.alc-form select, .alc-form input { max-width: 100%; box-sizing: border-box; }
-.column-alc_url .alc-copy input, .column-alc_shortcode .alc-copy input { width: 100%; min-width: 0; }
-.alc-copy-btn { flex-shrink: 0; }
-.column-alc_network { width: 11%; }
-.taxonomy-alc_network .term-slug-wrap, .taxonomy-alc_network .term-description-wrap { display: none; }
-.column-alc_url .alc-copy, .column-alc_shortcode .alc-copy { display: flex; }
-.column-alc_shortcode { width: 18%; }
-.column-alc_url { width: 22%; }
-.alc-preview { max-width: 240px; height: auto; border: 1px solid #dcdcde; }
-.alc-warn { color: #b32d2e; }
-.alc-results { list-style: disc; margin-left: 20px; }
-.alc-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; line-height: 18px; font-weight: 600; }
-.alc-badge-ok { background: #edfaef; color: #00701a; }
-.alc-badge-dead { background: #fcf0f1; color: #b32d2e; }
-.alc-toolbar { clear: both; display: flex; gap: 8px; align-items: center; margin: 8px 0 12px; }
-.alc-offers .alc-col-wide { width: 34%; }
-.alc-import-options { display: flex; gap: 16px; align-items: center; }
-.alc-companions { margin-top: 32px; padding-top: 12px; border-top: 1px solid #dcdcde; max-width: 800px; color: #50575e; }
-.alc-intro { margin: 8px 0 4px; color: #50575e; max-width: 800px; }
+.bignall-ol-copy { display: inline-flex; gap: 4px; align-items: center; max-width: 100%; }
+.bignall-ol-copy input { font-family: monospace; font-size: 12px; width: 260px; max-width: 100%; }
+.bignall-ol-form { table-layout: fixed; }
+.bignall-ol-form th { width: 120px; }
+.bignall-ol-form td { overflow-wrap: anywhere; }
+.bignall-ol-form .bignall-ol-copy { display: flex; }
+.bignall-ol-form .bignall-ol-copy input { flex: 0 1 420px; min-width: 0; }
+.bignall-ol-form select, .bignall-ol-form input { max-width: 100%; box-sizing: border-box; }
+.column-bignall_ol_url .bignall-ol-copy input, .column-bignall_ol_shortcode .bignall-ol-copy input { width: 100%; min-width: 0; }
+.bignall-ol-copy-btn { flex-shrink: 0; }
+.column-bignall_ol_network { width: 11%; }
+.taxonomy-bignall_ol_network .term-slug-wrap, .taxonomy-bignall_ol_network .term-description-wrap { display: none; }
+.column-bignall_ol_url .bignall-ol-copy, .column-bignall_ol_shortcode .bignall-ol-copy { display: flex; }
+.column-bignall_ol_shortcode { width: 18%; }
+.column-bignall_ol_url { width: 22%; }
+.bignall-ol-preview { max-width: 240px; height: auto; border: 1px solid #dcdcde; }
+.bignall-ol-warn { color: #b32d2e; }
+.bignall-ol-results { list-style: disc; margin-left: 20px; }
+.bignall-ol-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; line-height: 18px; font-weight: 600; }
+.bignall-ol-badge-ok { background: #edfaef; color: #00701a; }
+.bignall-ol-badge-dead { background: #fcf0f1; color: #b32d2e; }
+.bignall-ol-toolbar { clear: both; display: flex; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.bignall-ol-offers .bignall-ol-col-wide { width: 34%; }
+.bignall-ol-import-options { display: flex; gap: 16px; align-items: center; }
+.bignall-ol-companions { margin-top: 32px; padding-top: 12px; border-top: 1px solid #dcdcde; max-width: 800px; color: #50575e; }
+.bignall-ol-intro { margin: 8px 0 4px; color: #50575e; max-width: 800px; }

@@ -40,10 +40,16 @@ async function alcApi( path, { method = 'GET', body } = {}, settings ) {
 	} );
 	let res;
 	try {
-		res = await request( `${ s.siteUrl }/wp-json/alc/v1${ path }` );
-		if ( res.status === 404 ) {
-			// Sites with plain permalinks only answer at ?rest_route=.
-			res = await request( `${ s.siteUrl }/?rest_route=${ encodeURIComponent( `/alc/v1${ path }` ) }` );
+		// alc/v1 is the address in Offer Link Cloaker, the plugin's name before 0.7.0.
+		for ( const route of [ `/bignall-ol/v1${ path }`, `/alc/v1${ path }` ] ) {
+			res = await request( `${ s.siteUrl }/wp-json${ route }` );
+			if ( res.status === 404 ) {
+				// Sites with plain permalinks only answer at ?rest_route=.
+				res = await request( `${ s.siteUrl }/?rest_route=${ encodeURIComponent( route ) }` );
+			}
+			if ( res.status !== 404 ) {
+				break;
+			}
 		}
 	} catch ( e ) {
 		throw new Error( `Couldn't reach ${ s.siteUrl }. Check the address, and that the extension was allowed to access it.` );
@@ -56,7 +62,7 @@ async function alcApi( path, { method = 'GET', body } = {}, settings ) {
 	}
 	if ( ! res.ok ) {
 		if ( res.status === 404 ) {
-			throw new Error( 'The Offer Link Cloaker plugin (0.3.0 or newer) wasn\'t found on that site. Is it active, and are permalinks enabled?' );
+			throw new Error( 'The Bignall Offer Links plugin (or Offer Link Cloaker 0.3.0 or newer) wasn\'t found on that site. Is it active, and are permalinks enabled?' );
 		}
 		throw new Error( ( data && data.message ) || `The site answered with HTTP ${ res.status }.` );
 	}

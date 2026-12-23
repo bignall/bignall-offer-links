@@ -3,16 +3,16 @@
  * Keeps links in step with the networks: new affiliate URLs, renamed offers, and offers you've
  * been paused or banned from. Runs on WP-Cron (scheduled by WP Foundation) and on demand.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
 final class Sync {
 
-	public const LAST_RUN_OPTION = 'alc_last_sync';
+	public const LAST_RUN_OPTION = 'bignall_ol_last_sync';
 
 	public static function init(): void {
 		add_action( Bootstrap::SYNC_HOOK, array( self::class, 'cron' ) );

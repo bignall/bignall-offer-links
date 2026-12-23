@@ -1,101 +1,123 @@
-=== Offer Link Cloaker ===
+=== Bignall Offer Links ===
 Contributors: bignall
-Tags: affiliate, links, cloaking, warriorplus, jvzoo
+Donate link: https://rbcreativesolutions.net/support/?plugin=bignall-offer-links
+Tags: affiliate links, link cloaking, redirect, click tracking, affiliate marketing
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.6.0
+Stable tag: 0.7.0
 License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Pull your affiliate offers from WarriorPlus and JVZoo and turn them into short, cloaked, trackable links.
+Turn your affiliate offers into short links on your own site, with click counts. Import them from WarriorPlus, or paste links from any network.
 
 == Description ==
 
-Formerly Affiliate Link Cloaker.
+Website and guide: https://bignall.github.io/bignall-offer-links/
 
-Website and guide: https://bignall.github.io/offer-link-cloaker/
+Bignall Offer Links gives each affiliate offer a short link on your own site, such as https://yoursite.com/go/ai-video-maker/. Use it in posts, emails and social media. If the offer's address changes, you change it in one place.
 
-* Lists every WarriorPlus offer you're an affiliate for, straight from the WarriorPlus V2 API, with an "Approved only" filter. Tick the offers you want and get a cloaked link for each, e.g. https://yoursite.com/go/ai-video-maker/
-* The affiliate URL is the same one WarriorPlus's "Get Link" button shows (the API's promote_url). No scraping, no WarriorPlus login stored.
-* JVZoo: paste your JVZoo affiliate links (https://www.jvzoo.com/c/<affiliate>/<product>, or the jvz1.com–jvz9.com short links). Product names are filled in from JVZoo, and sub-IDs are passed to JVZoo as its tracking ID (?tid=), so they show up in your JVZoo stats. JVZoo's API only covers vendors' own products, so JVZoo offers can't be listed automatically.
-* Browser extension for JVZoo: while you're signed in to JVZoo, it reads your Approved Products page and creates the cloaked links on your site in one click. See the website for how to install it: https://bignall.github.io/offer-link-cloaker/
-* Or paste a list of affiliate links from any network, one per line ("Name | URL" or just the URL). A network page pasted by mistake (a sales or offer page instead of your affiliate link) is rejected with an explanation.
-* Networks: every link is put in a network (Amazon, ClickBank, JVZoo, Walmart, WarriorPlus and more) from its affiliate URL, or choose one yourself. Filter your links by network, and add your own networks with their affiliate domains.
-* Twice-daily sync (WP-Cron): picks up changed affiliate URLs and renamed offers, flags links whose offer you've been paused or banned from or that has ended, and optionally creates links for newly approved offers.
-* Fallback URL: send clicks on dead offers somewhere useful instead of a page that won't pay you.
-* Click counts (total / 30 days / 7 days), sub-IDs (/go/slug/facebook/), bots and HEAD requests ignored, IPs stored only as salted hashes.
-* 301 / 302 / 307 redirects, noindex headers, 404 for unknown links.
-* Shortcode, and the cloaked URL works anywhere off-site (email, social, ads).
-* Built on WP Foundation (activation, upgrades and migrations, uninstall, multisite, deactivation survey).
+* **Import from WarriorPlus.** Add your API key and see every offer you're an affiliate for, with an "Approved only" filter. Tick the ones you want and get a link for each.
+* **Paste links from any network**, one per line ("Name | URL", or just the URL). JVZoo product names are filled in for you. If you paste a network's page instead of your affiliate link, you're told what to use instead.
+* **Links that stay current.** Twice a day, the plugin picks up changed affiliate addresses and renamed offers from WarriorPlus, and flags offers that have ended or that you've been paused from. It can also add links for newly approved offers.
+* **Fallback page.** Send clicks on ended offers somewhere useful instead of to a page that won't pay you.
+* **Click counts**: total, last 30 days and last 7 days. Add a sub-ID, as in /go/ai-video-maker/facebook/, and it's recorded with the click. Bots and link previews aren't counted, and IP addresses are stored only as salted hashes.
+* **Networks and categories.** Each link gets its network from its address (Amazon, ClickBank, JVZoo, Walmart, WarriorPlus and more), or choose one yourself. Filter your links by network, by category or both, and add your own networks.
+* **Redirects your way**: 301, 302 or 307, for the whole site or one link. Search engines are told not to index the links.
+* **Shortcode** for posts and pages, with rel="nofollow sponsored" added for you.
+
+"Cloaking" here means a short address on your own site that redirects to the offer. Everyone is sent to the same place. Keep your affiliate disclosures, and check the rules of each network and ad platform before you use these links: Amazon, for example, requires that people can tell a link goes to Amazon.
+
+Bignall Offer Links was called Offer Link Cloaker before version 0.7.0. Installing it moves everything over: see the questions below.
+
+This plugin is not affiliated with or endorsed by WarriorPlus, JVZoo or any other network it names.
 
 == Installation ==
 
 1. Install from Plugins → Add New, or upload the zip.
-2. Offer Links → Settings: paste your WarriorPlus API key (WarriorPlus → My Account → API Key, https://warriorplus.com/account/api). To keep it out of the database, add `define( 'ALC_WARRIORPLUS_API_KEY', '...' );` to wp-config.php instead. Click "Test WarriorPlus connection".
-3. Offer Links → Import Offers → WarriorPlus: tick offers, click "Create cloaked links for selected offers".
-4. Use pretty permalinks (anything but "Plain") for /go/slug/ URLs; with plain permalinks links fall back to ?alc=slug.
+2. Under Settings → Permalinks, choose anything except "Plain" for links like /go/name/. With plain permalinks, links look like ?bignall_ol=name.
+3. For WarriorPlus, open Offer Links → Settings and paste your API key (in WarriorPlus: My Account → API Key). To keep it out of the database, add `define( 'BIGNALL_OL_WARRIORPLUS_API_KEY', '...' );` to wp-config.php instead.
+4. Open Offer Links → Import Offers, tick your offers and choose "Create cloaked links for selected offers". Or use the Paste links tab.
 
-== Works with Recommendation Shelf ==
+== Frequently Asked Questions ==
 
-[Recommendation Shelf](https://rbcreativesolutions.net/bignall-recommendation-shelf/) (free, formerly Where to Buy) shows the things you recommend with a photo, a short description and a button for each link source, and any link can be one of your cloaked links. [Recommendation Shelf Affiliate Tools](https://rbcreativesolutions.net/bignall-recommendation-shelf-affiliate-tools/), a free add-on from RB Creative Solutions, turns your WarriorPlus and JVZoo offers into Recommendation Shelf items in one step and counts clicks for each item.
+= I used Offer Link Cloaker or Affiliate Link Cloaker. What happens when I install this? =
+
+Your links, clicks, networks, categories and settings move over, and the old plugin is turned off. Links you've already shared keep working. The shortcode in your posts, widgets and page builder content is changed to its new name. If you use Bignall Recommendation Shelf, update it to 0.16.1 or newer first. Custom code needs the new hook names, listed under Hooks below.
+
+= Do I need a WarriorPlus account? =
+
+No. You can paste links from any affiliate network.
+
+= Can it list my JVZoo offers? =
+
+JVZoo's API only covers vendors, so the plugin can't list the offers you promote. Paste your JVZoo links, or use the free browser extension, which reads your Approved Products page while you're signed in and sends the products to your site: https://bignall.github.io/bignall-offer-links/extension.html
+
+= Does the network see my sub-IDs? =
+
+JVZoo does: they're passed on as its tracking ID (tid). For other networks they stay in your own click log. The `bignall_ol_destination_url` filter can pass them on in another network's format.
+
+= What is deleted when I delete the plugin? =
+
+Nothing, unless you tick "Delete all links, click history and settings when the plugin is deleted" in Offer Links → Settings first.
+
+== Works with Bignall Recommendation Shelf ==
+
+[Bignall Recommendation Shelf](https://wordpress.org/plugins/bignall-recommendation-shelf/) (free) shows the things you recommend with a photo, a short description and a button for each place to get them, and any button can use one of these links. [Affiliate Tools](https://rbcreativesolutions.net/bignall-recommendation-shelf-affiliate-tools/), a free add-on, turns your WarriorPlus and JVZoo offers into Recommendation Shelf items and counts clicks for each one.
 
 == Shortcode ==
 
-    [alc_link slug="ai-video-maker"]Get it now[/alc_link]
-    [alc_link id="42" subid="sidebar" class="button"]
-    [alc_link slug="ai-video-maker" url_only="1"]
+    [bignall_ol_link slug="ai-video-maker"]Get it now[/bignall_ol_link]
+    [bignall_ol_link id="42" subid="sidebar" class="button"]
+    [bignall_ol_link slug="ai-video-maker" url_only="1"]
 
 == REST API ==
 
-Used by the browser extension; authenticate with an Application Password (Users → Profile).
+Used by the browser extension. Sign in with an Application Password (Users → Profile).
 
-    GET  /wp-json/alc/v1/status
-    POST /wp-json/alc/v1/links   {"links":[{"url":"https://www.jvzoo.com/c/1/2","name":"Optional"}],"draft":false}
+    GET  /wp-json/bignall-ol/v1/status
+    POST /wp-json/bignall-ol/v1/links   {"links":[{"url":"https://www.jvzoo.com/c/1/2","name":"Optional"}],"draft":false}
 
-Links get the same checks as the Paste tab, and existing links are reported, not duplicated. Requires a user who can edit posts; users who can't publish get drafts.
+Links get the same checks as the Paste links tab, and links you already have are reported, not added twice. It needs a user who can edit posts. Users who can't publish get drafts.
 
 == Hooks ==
 
-* `offer_link_cloaker_register_sources( SourceRegistry $sources )`: add more networks (implement `AffLinkCloaker\Sources\Source`).
-* `offer_link_cloaker_destination_url( $url, $link_id, $subid )`: filter the final destination, e.g. to pass the sub-ID to a network that supports it.
-* `offer_link_cloaker_before_redirect( $link_id, $url, $subid )`: runs just before the redirect.
+* `bignall_ol_register_sources( SourceRegistry $sources )`: add more networks (implement `BignallOL\Sources\Source`).
+* `bignall_ol_destination_url( $url, $link_id, $subid )`: filter where a click goes.
+* `bignall_ol_before_redirect( $link_id, $url, $subid )`: runs just before the redirect.
 
-Before 0.5.1 these hooks started with `alc_`. The old names still work but are deprecated.
-
-== Notes ==
-
-* Sub-IDs are always recorded in your click log. JVZoo links also pass them to JVZoo as `?tid=`. They are not passed to WarriorPlus, because its docs don't describe a sub-ID format for promote URLs; use the `offer_link_cloaker_destination_url` filter if you know yours.
-* The WarriorPlus V2 API is marked beta by WarriorPlus.
-* "Cloaking" here means a branded redirect URL. Keep your affiliate disclosures, and check the rules of any ad platform you post these links on.
+The names from before 0.7.0 (`offer_link_cloaker_…` and `alc_…`) no longer work: use these instead.
 
 == External services ==
 
-Offer Link Cloaker talks to two outside services, only for the features you use:
+Bignall Offer Links contacts outside services only for the features you use:
 
-* **WarriorPlus API** (warriorplus.com). When you add a WarriorPlus API key, the plugin sends it to WarriorPlus to list your affiliate offers and their links: when you open Import Offers, click Refresh or Test connection, and during the twice-daily sync. Nothing else about your site or visitors is sent. WarriorPlus terms: https://warriorplus.com/legal/tos and privacy policy: https://warriorplus.com/legal/privacy
-* **JVZoo** (jvzoo.com). When you paste a JVZoo link, the plugin loads that product's public JVZoo page to read its name. Only the product number is sent, as part of the page address. JVZoo terms: https://www.jvzoo.com/terms and privacy policy: https://www.jvzoo.com/privacy
+* **WarriorPlus** (warriorplus.com). When you add a WarriorPlus API key, the plugin sends it to the WarriorPlus API to list your affiliate offers and their links: when you open Import Offers, reload the list, sync or test the connection, and twice a day while the sync is on. Nothing else about your site or visitors is sent. Terms: https://warriorplus.com/legal/tos. Privacy policy: https://warriorplus.com/legal/privacy
+* **JVZoo** (jvzoo.com). When you add a JVZoo link without a name, the plugin loads that product's public JVZoo page to read its name. Only the product number is sent, as part of the page address. Terms: https://www.jvzoo.com/terms. Privacy policy: https://www.jvzoo.com/privacy
+* **RB Creative Solutions** (rbcreativesolutions.net), only if you choose to register (free and optional, from the box on the Settings screen). When you submit the form, it sends your name, email address, site address, plugin version, WordPress version and language. The plugin works the same if you don't register. You confirm your address by email first. Registering means occasional emails about plugin updates; regular tips and news need their own tick box, and every email has an unsubscribe link. Terms: https://rbcreativesolutions.net/terms/. Privacy policy: https://rbcreativesolutions.net/privacy-policy/
 
-Visitors who click a cloaked link are redirected to the address you set; the plugin itself sends nothing about them anywhere. Clicks are counted on your own site, with IP addresses stored only as salted hashes.
+Visitors who click a link are redirected to the address you set. The plugin itself sends nothing about them anywhere. The deactivation survey keeps answers on your own site.
 
-== Development ==
+== Screenshots ==
 
-    composer install          # also prefixes WP Foundation into vendor-prefixed/ with Strauss
-    bin/build-zip.sh          # release zip in dist/, without dev tools
-
-To release: bump "Version:" in offer-link-cloaker.php and "Stable tag:" here, optionally add
-release-notes/vX.Y.Z.md, commit, then push a tag `vX.Y.Z`. The Release workflow builds the zip
-and publishes a GitHub release with it attached. Start the notes file with a heading such as
-`# vX.Y.Z: Short summary` to use it as the release title (otherwise the title is the tag).
-Without a notes file, GitHub generates notes from the commits.
-
-Strauss rewrites `use Bignall\WPFoundation\...` in src/ to `AffLinkCloaker\Vendor\Bignall\WPFoundation\...`; that's expected and committed.
+1. Your links: each with its short address, shortcode, network and clicks, and filters for network and category.
+2. Import Offers: tick your approved WarriorPlus offers and create a link for each.
+3. Editing a link: its short address, shortcode, affiliate URL, network and clicks.
 
 == Upgrade Notice ==
 
-= 0.5.0 =
-Renamed from Affiliate Link Cloaker. Install this, then deactivate and delete the old plugin. Links, clicks and settings are kept.
+= 0.7.0 =
+Offer Link Cloaker is now Bignall Offer Links. Your links, clicks and settings move over. Update Bignall Recommendation Shelf to 0.16.1 first if you use it.
 
 == Changelog ==
+
+= 0.7.0 =
+* Offer Link Cloaker is now Bignall Offer Links. Installing it moves your links, clicks, networks, categories and settings over, turns the old plugin off, and keeps the links you've shared working. The shortcode is now `[bignall_ol_link]`; the ones in your posts, widgets and page builder content are changed for you.
+* Developers: hooks start with `bignall_ol_`, the namespace is `BignallOL`, the REST address is `bignall-ol/v1`, and links made by the shortcode have the class `bignall-ol-link`. The old names no longer work.
+* Filter the Offer Links list by link category, or show links with no category. Use it together with the network filter.
+* The Settings screen has a box with ways to support the plugin, and free, optional registration.
+* Browser extension 0.2.0 works with the new name, and with older versions of the plugin.
+* Built on WP Foundation 0.1.11.
 
 = 0.6.0 =
 * Networks: each link now has a network, set from its affiliate URL or chosen by hand on the edit screen, in Quick Edit or in Bulk Edit. Existing links get theirs when you update.

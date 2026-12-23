@@ -2,17 +2,17 @@
 /**
  * Admin notices: one-shot flash messages (via WP Foundation) and standing health warnings.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker\Admin;
+namespace BignallOL\Admin;
 
-use AffLinkCloaker\App;
-use AffLinkCloaker\Links;
-use AffLinkCloaker\Settings;
-use AffLinkCloaker\Sync;
+use BignallOL\App;
+use BignallOL\Links;
+use BignallOL\Settings;
+use BignallOL\Sync;
 
 final class Notices {
 
@@ -42,8 +42,8 @@ final class Notices {
 		$last = get_option( Sync::LAST_RUN_OPTION );
 		if ( is_array( $last ) && ! empty( $last['errors'] ) ) {
 			printf(
-				'<div class="notice notice-error"><p>%s</p><ul class="alc-results"><li>%s</li></ul></div>',
-				esc_html__( 'The last offer sync failed:', 'offer-link-cloaker' ),
+				'<div class="notice notice-error"><p>%s</p><ul class="bignall-ol-results"><li>%s</li></ul></div>',
+				esc_html__( 'The last offer sync failed:', 'bignall-offer-links' ),
 				implode( '</li><li>', array_map( 'esc_html', $last['errors'] ) )
 			);
 		}
@@ -56,12 +56,12 @@ final class Notices {
 					esc_html(
 						sprintf(
 							/* translators: %d: number of links */
-							_n( '%d link points to an offer you can no longer earn from (paused, banned or the offer ended).', '%d links point to offers you can no longer earn from (paused, banned or the offer ended).', $dead, 'offer-link-cloaker' ),
+							_n( '%d link points to an offer you can no longer earn from (paused, banned or the offer ended).', '%d links point to offers you can no longer earn from (paused, banned or the offer ended).', $dead, 'bignall-offer-links' ),
 							$dead
 						)
 					),
 					esc_url( admin_url( 'edit.php?post_type=' . Links::POST_TYPE . '&page=' . SettingsPage::SLUG ) ),
-					esc_html__( 'Set a fallback URL for them', 'offer-link-cloaker' )
+					esc_html__( 'Set a fallback URL for them', 'bignall-offer-links' )
 				);
 			}
 		}

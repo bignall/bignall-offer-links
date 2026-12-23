@@ -2,17 +2,17 @@
 /**
  * Wires the plugin's runtime services once WP Foundation says it's ready.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
-use AffLinkCloaker\Sources\SourceRegistry;
-use AffLinkCloaker\Sources\JVZoo\JVZooSource;
-use AffLinkCloaker\Sources\WarriorPlus\WarriorPlusSource;
-use AffLinkCloaker\Vendor\Bignall\WPFoundation\Plugin;
+use BignallOL\Sources\SourceRegistry;
+use BignallOL\Sources\JVZoo\JVZooSource;
+use BignallOL\Sources\WarriorPlus\WarriorPlusSource;
+use BignallOL\Vendor\Bignall\WPFoundation\Plugin;
 
 final class App {
 
@@ -30,8 +30,7 @@ final class App {
 		 *
 		 * @param SourceRegistry $sources
 		 */
-		do_action_deprecated( 'alc_register_sources', array( $sources ), '0.5.1', 'offer_link_cloaker_register_sources' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Old name, kept working for existing code.
-		do_action( 'offer_link_cloaker_register_sources', $sources );
+		do_action( 'bignall_ol_register_sources', $sources );
 
 		self::$instance = new self( $plugin, $sources );
 
@@ -55,13 +54,13 @@ final class App {
 
 	public static function instance(): self {
 		if ( null === self::$instance ) {
-			throw new \LogicException( 'Offer Link Cloaker is not ready yet.' );
+			throw new \LogicException( 'Bignall Offer Links is not ready yet.' );
 		}
 		return self::$instance;
 	}
 
 	public static function url( string $path = '' ): string {
-		return plugins_url( $path, ALC_FILE );
+		return plugins_url( $path, BIGNALL_OL_FILE );
 	}
 
 	public static function version(): string {

@@ -1,12 +1,12 @@
-# Offer Link Cloaker – browser extension
+# Bignall Offer Links – browser extension
 
 Sends the JVZoo products you're approved to promote to your WordPress site as cloaked links, while you're signed in to JVZoo.
 
-JVZoo's API is vendor-only: it can't list the products you promote or give you your affiliate links. Your approved products are only visible on jvzoo.com when you're signed in, so this extension reads them from the page in your own browser and sends them to the [Offer Link Cloaker](../readme.txt) plugin (0.3.0 or newer).
+JVZoo's API is vendor-only: it can't list the products you promote or give you your affiliate links. Your approved products are only visible on jvzoo.com when you're signed in, so this extension reads them from the page in your own browser and sends them to the [Bignall Offer Links](../readme.txt) plugin (0.3.0 or newer).
 
 ## Install
 
-1. Download `offer-link-cloaker-extension-<version>.zip` from the [releases](https://github.com/bignall/offer-link-cloaker/releases) and unzip it.
+1. Download `bignall-offer-links-extension-<version>.zip` from the [releases](https://github.com/bignall/bignall-offer-links/releases) and unzip it.
 2. In Chrome (or Edge, Brave, any Chromium browser), open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.
 3. Pin the extension to the toolbar.
 

@@ -2,12 +2,12 @@
 /**
  * Recording and counting clicks.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
 final class Clicks {
 
@@ -36,13 +36,13 @@ final class Clicks {
 			array( '%d', '%s', '%s', '%s', '%s', '%s' )
 		);
 
-		update_post_meta( $link_id, '_alc_clicks', (int) get_post_meta( $link_id, '_alc_clicks', true ) + 1 );
+		update_post_meta( $link_id, '_bignall_ol_clicks', (int) get_post_meta( $link_id, '_bignall_ol_clicks', true ) + 1 );
 	}
 
 	public static function count( int $link_id, int $days = 0 ): int {
 		global $wpdb;
 		if ( $days <= 0 ) {
-			return (int) get_post_meta( $link_id, '_alc_clicks', true );
+			return (int) get_post_meta( $link_id, '_bignall_ol_clicks', true );
 		}
 		$table = self::table();
 		$since = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
@@ -63,7 +63,7 @@ final class Clicks {
 	}
 
 	public static function isBot(): bool {
-		$ua = strtolower( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$ua = strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) );
 		if ( '' === $ua ) {
 			return true;
 		}

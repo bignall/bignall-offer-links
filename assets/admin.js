@@ -1,6 +1,6 @@
 ( function () {
 	document.addEventListener( 'click', function ( e ) {
-		var btn = e.target.closest( '.alc-copy-btn' );
+		var btn = e.target.closest( '.bignall-ol-copy-btn' );
 		if ( ! btn ) {
 			return;
 		}
@@ -8,7 +8,7 @@
 		var url = btn.getAttribute( 'data-url' );
 		var done = function () {
 			var old = btn.textContent;
-			btn.textContent = ( window.alcAdmin && window.alcAdmin.copied ) || 'Copied!';
+			btn.textContent = ( window.bignallOlAdmin && window.bignallOlAdmin.copied ) || 'Copied!';
 			setTimeout( function () { btn.textContent = old; }, 1500 );
 		};
 		if ( navigator.clipboard && window.isSecureContext ) {
@@ -21,7 +21,7 @@
 	} );
 
 	document.addEventListener( 'change', function ( e ) {
-		if ( ! e.target.classList.contains( 'alc-check-all' ) ) {
+		if ( ! e.target.classList.contains( 'bignall-ol-check-all' ) ) {
 			return;
 		}
 		var table = e.target.closest( 'table' );

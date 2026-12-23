@@ -2,12 +2,12 @@
 /**
  * Available affiliate networks.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker\Sources;
+namespace BignallOL\Sources;
 
 final class SourceRegistry {
 

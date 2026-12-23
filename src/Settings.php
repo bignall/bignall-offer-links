@@ -2,22 +2,22 @@
 /**
  * Plugin settings, stored in one option.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
-use AffLinkCloaker\Vendor\Bignall\WPFoundation\Plugin;
+use BignallOL\Vendor\Bignall\WPFoundation\Plugin;
 
 final class Settings {
 
-	public const OPTION = 'alc_settings';
-	public const GROUP  = 'alc-settings';
+	public const OPTION = 'bignall_ol_settings';
+	public const GROUP  = 'bignall-ol-settings';
 
 	/** Define this in wp-config.php to keep the key out of the database. */
-	public const API_KEY_CONSTANT = 'ALC_WARRIORPLUS_API_KEY';
+	public const API_KEY_CONSTANT = 'BIGNALL_OL_WARRIORPLUS_API_KEY';
 
 	private static ?Plugin $plugin = null;
 
@@ -53,15 +53,19 @@ final class Settings {
 	/** @return array<int, string> */
 	public static function redirectTypes(): array {
 		return array(
-			301 => __( '301 Moved Permanently', 'offer-link-cloaker' ),
-			302 => __( '302 Found', 'offer-link-cloaker' ),
-			307 => __( '307 Temporary Redirect (recommended)', 'offer-link-cloaker' ),
+			301 => __( '301 Moved Permanently', 'bignall-offer-links' ),
+			302 => __( '302 Found', 'bignall-offer-links' ),
+			307 => __( '307 Temporary Redirect (recommended)', 'bignall-offer-links' ),
 		);
 	}
 
 	public static function warriorPlusApiKey(): string {
 		if ( defined( self::API_KEY_CONSTANT ) ) {
 			return (string) constant( self::API_KEY_CONSTANT );
+		}
+		// Its name before 0.7.0, which may still be in wp-config.php.
+		if ( defined( 'ALC_WARRIORPLUS_API_KEY' ) ) {
+			return (string) constant( 'ALC_WARRIORPLUS_API_KEY' );
 		}
 		return (string) self::get( 'wp_api_key' );
 	}

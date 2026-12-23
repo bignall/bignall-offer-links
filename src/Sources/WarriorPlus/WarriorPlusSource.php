@@ -7,21 +7,21 @@
  * status (ACTIVE = approved) and `promote_url`, the same affiliate link the "Get Link" button
  * on warriorplus.com/affiliate/offers shows.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker\Sources\WarriorPlus;
+namespace BignallOL\Sources\WarriorPlus;
 
-use AffLinkCloaker\Settings;
-use AffLinkCloaker\Sources\Offer;
-use AffLinkCloaker\Sources\Source;
+use BignallOL\Settings;
+use BignallOL\Sources\Offer;
+use BignallOL\Sources\Source;
 
 final class WarriorPlusSource implements Source {
 
 	public const SLUG       = 'warriorplus';
-	private const CACHE_KEY = 'alc_wplus_offers';
+	private const CACHE_KEY = 'bignall_ol_wplus_offers';
 	private const CACHE_TTL = 10 * MINUTE_IN_SECONDS;
 
 	public function slug(): string {
@@ -108,7 +108,7 @@ final class WarriorPlusSource implements Source {
 			return null;
 		}
 		if ( ! preg_match( '#^o2/a/([a-z0-9]+)#i', $path, $m ) ) {
-			return new \WP_Error( 'alc_not_affiliate_link', __( 'This is a WarriorPlus page, not your affiliate link. Use the link from "Get Link" on your affiliate offers page (it contains /o2/a/).', 'offer-link-cloaker' ) );
+			return new \WP_Error( 'bignall_ol_not_affiliate_link', __( 'This is a WarriorPlus page, not your affiliate link. Use the link from "Get Link" on your affiliate offers page (it contains /o2/a/).', 'bignall-offer-links' ) );
 		}
 
 		return new Offer(

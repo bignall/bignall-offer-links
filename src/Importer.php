@@ -2,20 +2,20 @@
 /**
  * Creates and updates Offer Link posts from offers.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
-use AffLinkCloaker\Sources\Offer;
+use BignallOL\Sources\Offer;
 use WP_Error;
 
 final class Importer {
 
 	/** Name last received from the network, so syncs only rename links you haven't renamed. */
-	private const NETWORK_NAME_META = '_alc_network_name';
+	private const NETWORK_NAME_META = '_bignall_ol_network_name';
 
 	/**
 	 * Create or update the link for an offer.
@@ -40,15 +40,15 @@ final class Importer {
 
 		if ( ! $existing ) {
 			if ( $args['update_only'] ) {
-				return new WP_Error( 'alc_not_found', __( 'No existing link for this offer.', 'offer-link-cloaker' ) );
+				return new WP_Error( 'bignall_ol_not_found', __( 'No existing link for this offer.', 'bignall-offer-links' ) );
 			}
 			if ( ! Links::isValidDestination( $offer->affiliateUrl ) ) {
 				return new WP_Error(
-					'alc_no_link',
+					'bignall_ol_no_link',
 					'' !== $offer->requestStatus && 'ACTIVE' !== $offer->requestStatus
 						/* translators: %s: affiliate status such as REQUEST or PAUSED */
-						? sprintf( __( 'No affiliate link yet: your status for this offer is %s.', 'offer-link-cloaker' ), $offer->requestStatus )
-						: __( 'Not a valid http(s) affiliate link.', 'offer-link-cloaker' )
+						? sprintf( __( 'No affiliate link yet: your status for this offer is %s.', 'bignall-offer-links' ), $offer->requestStatus )
+						: __( 'Not a valid http(s) affiliate link.', 'bignall-offer-links' )
 				);
 			}
 
@@ -126,7 +126,7 @@ final class Importer {
 			$url  = preg_match( '#^https?://#i', $raw ) ? esc_url_raw( $raw, array( 'http', 'https' ) ) : '';
 
 			if ( ! Links::isValidDestination( $url ) ) {
-				$results[] = self::result( new Offer( '', '', $name, $raw ), 'error', 0, new WP_Error( 'alc_bad_url', __( 'Not a valid http(s) link.', 'offer-link-cloaker' ) ) );
+				$results[] = self::result( new Offer( '', '', $name, $raw ), 'error', 0, new WP_Error( 'bignall_ol_bad_url', __( 'Not a valid http(s) link.', 'bignall-offer-links' ) ) );
 				continue;
 			}
 			$offer = App::instance()->sources->offerFromUrl( $url, $name );

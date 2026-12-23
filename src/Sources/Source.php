@@ -2,12 +2,12 @@
 /**
  * Contract for an affiliate network.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker\Sources;
+namespace BignallOL\Sources;
 
 interface Source {
 

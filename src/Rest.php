@@ -2,18 +2,18 @@
 /**
  * REST API used by the browser extension to send affiliate links to this site.
  *
- *   GET  /wp-json/alc/v1/status   Check the connection and the user's permissions.
- *   POST /wp-json/alc/v1/links    Import links: {"links":[{"url":"…","name":"…"}],"draft":false}
+ *   GET  /wp-json/bignall-ol/v1/status   Check the connection and the user's permissions.
+ *   POST /wp-json/bignall-ol/v1/links    Import links: {"links":[{"url":"…","name":"…"}],"draft":false}
  *
  * Authentication is WordPress's own: an Application Password (Users → Profile) sent as HTTP
  * Basic auth, which WordPress only accepts over HTTPS (or on local development sites).
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
 use WP_Error;
 use WP_REST_Request;
@@ -21,7 +21,7 @@ use WP_REST_Response;
 
 final class Rest {
 
-	public const NAMESPACE = 'alc/v1';
+	public const NAMESPACE = 'bignall-ol/v1';
 	public const MAX_LINKS = 200;
 
 	public static function init(): void {
@@ -80,10 +80,10 @@ final class Rest {
 			return true;
 		}
 		return new WP_Error(
-			'alc_forbidden',
+			'bignall_ol_forbidden',
 			is_user_logged_in()
-				? __( 'Your WordPress user is not allowed to create affiliate links.', 'offer-link-cloaker' )
-				: __( 'Not signed in. Check the site address, user name and Application Password.', 'offer-link-cloaker' ),
+				? __( 'Your WordPress user is not allowed to create affiliate links.', 'bignall-offer-links' )
+				: __( 'Not signed in. Check the site address, user name and Application Password.', 'bignall-offer-links' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}
@@ -92,7 +92,7 @@ final class Rest {
 		$user = wp_get_current_user();
 		return new WP_REST_Response(
 			array(
-				'plugin'      => 'offer-link-cloaker',
+				'plugin'      => 'bignall-offer-links',
 				'version'     => App::version(),
 				'site'        => get_bloginfo( 'name' ),
 				'user'        => $user->display_name,

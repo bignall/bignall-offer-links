@@ -2,37 +2,37 @@
 /**
  * Offer Links → Import Offers: pick offers from a network's API, or paste a list of links.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker\Admin;
+namespace BignallOL\Admin;
 
-use AffLinkCloaker\App;
-use AffLinkCloaker\Importer;
-use AffLinkCloaker\Links;
-use AffLinkCloaker\Sources\Offer;
-use AffLinkCloaker\Sources\Source;
-use AffLinkCloaker\Sync;
+use BignallOL\App;
+use BignallOL\Importer;
+use BignallOL\Links;
+use BignallOL\Sources\Offer;
+use BignallOL\Sources\Source;
+use BignallOL\Sync;
 
 final class ImportPage {
 
-	public const SLUG       = 'alc-import';
+	public const SLUG       = 'bignall-ol-import';
 	private const PASTE_MAX = 200;
 
 	public static function init(): void {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
-		add_action( 'admin_post_alc_import_offers', array( self::class, 'handleOffers' ) );
-		add_action( 'admin_post_alc_import_pasted', array( self::class, 'handlePasted' ) );
-		add_action( 'admin_post_alc_sync_now', array( self::class, 'handleSync' ) );
+		add_action( 'admin_post_bignall_ol_import_offers', array( self::class, 'handleOffers' ) );
+		add_action( 'admin_post_bignall_ol_import_pasted', array( self::class, 'handlePasted' ) );
+		add_action( 'admin_post_bignall_ol_sync_now', array( self::class, 'handleSync' ) );
 	}
 
 	public static function menu(): void {
 		add_submenu_page(
 			'edit.php?post_type=' . Links::POST_TYPE,
-			__( 'Import Affiliate Offers', 'offer-link-cloaker' ),
-			__( 'Import Offers', 'offer-link-cloaker' ),
+			__( 'Import Affiliate Offers', 'bignall-offer-links' ),
+			__( 'Import Offers', 'bignall-offer-links' ),
 			'edit_posts',
 			self::SLUG,
 			array( self::class, 'render' )
@@ -54,12 +54,12 @@ final class ImportPage {
 		}
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Import Affiliate Offers', 'offer-link-cloaker' ); ?></h1>
+			<h1><?php esc_html_e( 'Import Affiliate Offers', 'bignall-offer-links' ); ?></h1>
 			<nav class="nav-tab-wrapper">
 				<?php foreach ( $sources as $slug => $source ) : ?>
 					<a href="<?php echo esc_url( self::url( array( 'tab' => $slug ) ) ); ?>" class="nav-tab <?php echo $tab === $slug ? 'nav-tab-active' : ''; ?>"><?php echo esc_html( $source->label() ); ?></a>
 				<?php endforeach; ?>
-				<a href="<?php echo esc_url( self::url( array( 'tab' => 'paste' ) ) ); ?>" class="nav-tab <?php echo 'paste' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Paste links', 'offer-link-cloaker' ); ?></a>
+				<a href="<?php echo esc_url( self::url( array( 'tab' => 'paste' ) ) ); ?>" class="nav-tab <?php echo 'paste' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Paste links', 'bignall-offer-links' ); ?></a>
 			</nav>
 			<?php
 			if ( 'paste' === $tab ) {
@@ -76,17 +76,17 @@ final class ImportPage {
 		if ( ! $source->canListOffers() ) {
 			printf(
 				'<div class="notice notice-info inline"><p>%s</p><p><a class="button button-primary" href="%s">%s</a> <a class="button" href="%s">%s</a></p></div>',
-				esc_html( sprintf( /* translators: %s: network */ __( 'Add your %s API key to list your approved offers here and create cloaked links for them in one click.', 'offer-link-cloaker' ), $source->label() ) ),
+				esc_html( sprintf( /* translators: %s: network */ __( 'Add your %s API key to list your approved offers here and create cloaked links for them in one click.', 'bignall-offer-links' ), $source->label() ) ),
 				esc_url( admin_url( 'edit.php?post_type=' . Links::POST_TYPE . '&page=' . SettingsPage::SLUG ) ),
-				esc_html__( 'Add API key', 'offer-link-cloaker' ),
+				esc_html__( 'Add API key', 'bignall-offer-links' ),
 				esc_url( self::url( array( 'tab' => 'paste' ) ) ),
-				esc_html__( 'Or paste links instead', 'offer-link-cloaker' )
+				esc_html__( 'Or paste links instead', 'bignall-offer-links' )
 			);
 			return;
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification -- Read-only view filters.
-		$fresh = ! empty( $_GET['refresh'] ) && check_admin_referer( 'alc_refresh_offers' );
+		$fresh = ! empty( $_GET['refresh'] ) && check_admin_referer( 'bignall_ol_refresh_offers' );
 		$show  = sanitize_key( wp_unslash( $_GET['show'] ?? 'approved' ) );
 		// phpcs:enable
 
@@ -99,42 +99,42 @@ final class ImportPage {
 		$total    = count( $offers );
 		$approved = array_values( array_filter( $offers, static fn ( Offer $o ): bool => $o->isPromotable() ) );
 		$list     = 'all' === $show ? $offers : $approved;
-		$refresh  = wp_nonce_url( self::url( array( 'tab' => $source->slug(), 'refresh' => 1, 'show' => $show ) ), 'alc_refresh_offers' );
+		$refresh  = wp_nonce_url( self::url( array( 'tab' => $source->slug(), 'refresh' => 1, 'show' => $show ) ), 'bignall_ol_refresh_offers' );
 		$cats     = get_terms( array( 'taxonomy' => Links::TAXONOMY, 'hide_empty' => false ) );
 		$last     = get_option( Sync::LAST_RUN_OPTION );
 		?>
 		<ul class="subsubsub">
-			<li><a href="<?php echo esc_url( self::url( array( 'tab' => $source->slug() ) ) ); ?>" class="<?php echo 'all' !== $show ? 'current' : ''; ?>"><?php esc_html_e( 'Approved only', 'offer-link-cloaker' ); ?> <span class="count">(<?php echo (int) count( $approved ); ?>)</span></a> |</li>
-			<li><a href="<?php echo esc_url( self::url( array( 'tab' => $source->slug(), 'show' => 'all' ) ) ); ?>" class="<?php echo 'all' === $show ? 'current' : ''; ?>"><?php esc_html_e( 'All', 'offer-link-cloaker' ); ?> <span class="count">(<?php echo (int) $total; ?>)</span></a></li>
+			<li><a href="<?php echo esc_url( self::url( array( 'tab' => $source->slug() ) ) ); ?>" class="<?php echo 'all' !== $show ? 'current' : ''; ?>"><?php esc_html_e( 'Approved only', 'bignall-offer-links' ); ?> <span class="count">(<?php echo (int) count( $approved ); ?>)</span></a> |</li>
+			<li><a href="<?php echo esc_url( self::url( array( 'tab' => $source->slug(), 'show' => 'all' ) ) ); ?>" class="<?php echo 'all' === $show ? 'current' : ''; ?>"><?php esc_html_e( 'All', 'bignall-offer-links' ); ?> <span class="count">(<?php echo (int) $total; ?>)</span></a></li>
 		</ul>
-		<form class="alc-toolbar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="alc_sync_now" />
-			<?php wp_nonce_field( 'alc_sync_now' ); ?>
-			<a class="button" href="<?php echo esc_url( $refresh ); ?>"><?php echo esc_html( sprintf( /* translators: %s: network */ __( 'Reload from %s', 'offer-link-cloaker' ), $source->label() ) ); ?></a>
-			<button type="submit" class="button"><?php esc_html_e( 'Sync existing links now', 'offer-link-cloaker' ); ?></button>
+		<form class="bignall-ol-toolbar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="bignall_ol_sync_now" />
+			<?php wp_nonce_field( 'bignall_ol_sync_now' ); ?>
+			<a class="button" href="<?php echo esc_url( $refresh ); ?>"><?php echo esc_html( sprintf( /* translators: %s: network */ __( 'Reload from %s', 'bignall-offer-links' ), $source->label() ) ); ?></a>
+			<button type="submit" class="button"><?php esc_html_e( 'Sync existing links now', 'bignall-offer-links' ); ?></button>
 			<?php if ( is_array( $last ) && ! empty( $last['time'] ) ) : ?>
-				<span class="description"><?php echo esc_html( sprintf( /* translators: %s: time ago */ __( 'Links last synced %s ago.', 'offer-link-cloaker' ), human_time_diff( (int) $last['time'] ) ) ); ?></span>
+				<span class="description"><?php echo esc_html( sprintf( /* translators: %s: time ago */ __( 'Links last synced %s ago.', 'bignall-offer-links' ), human_time_diff( (int) $last['time'] ) ) ); ?></span>
 			<?php endif; ?>
 		</form>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="alc_import_offers" />
+			<input type="hidden" name="action" value="bignall_ol_import_offers" />
 			<input type="hidden" name="source" value="<?php echo esc_attr( $source->slug() ); ?>" />
-			<?php wp_nonce_field( 'alc_import_offers' ); ?>
-			<table class="wp-list-table widefat fixed striped alc-offers">
+			<?php wp_nonce_field( 'bignall_ol_import_offers' ); ?>
+			<table class="wp-list-table widefat fixed striped bignall-ol-offers">
 				<thead>
 					<tr>
-						<td class="check-column"><input type="checkbox" class="alc-check-all" aria-label="<?php esc_attr_e( 'Select all new offers', 'offer-link-cloaker' ); ?>" /></td>
-						<th class="column-primary"><?php esc_html_e( 'Offer', 'offer-link-cloaker' ); ?></th>
-						<th><?php esc_html_e( 'Vendor', 'offer-link-cloaker' ); ?></th>
-						<th><?php esc_html_e( 'Status', 'offer-link-cloaker' ); ?></th>
-						<th><?php esc_html_e( 'Launch', 'offer-link-cloaker' ); ?></th>
-						<th class="alc-col-wide"><?php esc_html_e( 'Cloaked link', 'offer-link-cloaker' ); ?></th>
+						<td class="check-column"><input type="checkbox" class="bignall-ol-check-all" aria-label="<?php esc_attr_e( 'Select all new offers', 'bignall-offer-links' ); ?>" /></td>
+						<th class="column-primary"><?php esc_html_e( 'Offer', 'bignall-offer-links' ); ?></th>
+						<th><?php esc_html_e( 'Vendor', 'bignall-offer-links' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'bignall-offer-links' ); ?></th>
+						<th><?php esc_html_e( 'Launch', 'bignall-offer-links' ); ?></th>
+						<th class="bignall-ol-col-wide"><?php esc_html_e( 'Cloaked link', 'bignall-offer-links' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 				<?php if ( ! $list ) : ?>
-					<tr><td colspan="6"><?php 'all' === $show ? esc_html_e( 'You have no affiliate requests on this network yet.', 'offer-link-cloaker' ) : esc_html_e( 'No approved offers. Switch to “All” to see pending and paused ones.', 'offer-link-cloaker' ); ?></td></tr>
+					<tr><td colspan="6"><?php 'all' === $show ? esc_html_e( 'You have no affiliate requests on this network yet.', 'bignall-offer-links' ) : esc_html_e( 'No approved offers. Switch to “All” to see pending and paused ones.', 'bignall-offer-links' ); ?></td></tr>
 				<?php endif; ?>
 				<?php foreach ( $list as $offer ) : ?>
 					<?php
@@ -155,16 +155,16 @@ final class ImportPage {
 						</td>
 						<td><?php echo esc_html( $offer->vendor ); ?></td>
 						<td>
-							<span class="alc-badge <?php echo $offer->isPromotable() ? 'alc-badge-ok' : 'alc-badge-dead'; ?>"><?php echo esc_html( 'inactive' === $offer->offerStatus ? __( 'Offer ended', 'offer-link-cloaker' ) : $offer->requestStatus ); ?></span>
+							<span class="bignall-ol-badge <?php echo $offer->isPromotable() ? 'bignall-ol-badge-ok' : 'bignall-ol-badge-dead'; ?>"><?php echo esc_html( 'inactive' === $offer->offerStatus ? __( 'Offer ended', 'bignall-offer-links' ) : $offer->requestStatus ); ?></span>
 						</td>
 						<td><?php echo esc_html( $offer->startDate ? mysql2date( get_option( 'date_format' ), $offer->startDate ) : '' ); ?></td>
 						<td>
 							<?php if ( $existing ) : ?>
 								<?php
 								$cloaked = 'publish' === get_post_status( $existing ) ? Links::cloakedUrl( $existing ) : '';
-								echo $cloaked ? LinkEditor::copyField( $cloaked ) : esc_html__( '(draft)', 'offer-link-cloaker' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								echo $cloaked ? LinkEditor::copyField( $cloaked ) : esc_html__( '(draft)', 'bignall-offer-links' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 								?>
-								<a href="<?php echo esc_url( (string) get_edit_post_link( $existing ) ); ?>"><?php esc_html_e( 'Edit', 'offer-link-cloaker' ); ?></a>
+								<a href="<?php echo esc_url( (string) get_edit_post_link( $existing ) ); ?>"><?php esc_html_e( 'Edit', 'bignall-offer-links' ); ?></a>
 							<?php else : ?>
 								&mdash;
 							<?php endif; ?>
@@ -174,7 +174,7 @@ final class ImportPage {
 				</tbody>
 			</table>
 			<?php self::importOptions( $cats ); ?>
-			<?php submit_button( __( 'Create cloaked links for selected offers', 'offer-link-cloaker' ) ); ?>
+			<?php submit_button( __( 'Create cloaked links for selected offers', 'bignall-offer-links' ) ); ?>
 		</form>
 		<?php
 	}
@@ -182,9 +182,9 @@ final class ImportPage {
 	/** @param mixed $cats Result of get_terms(). */
 	private static function importOptions( $cats ): void {
 		?>
-		<p class="alc-import-options">
+		<p class="bignall-ol-import-options">
 			<?php if ( is_array( $cats ) && $cats ) : ?>
-				<label><?php esc_html_e( 'Category', 'offer-link-cloaker' ); ?>
+				<label><?php esc_html_e( 'Category', 'bignall-offer-links' ); ?>
 					<select name="category">
 						<option value="0">&mdash;</option>
 						<?php foreach ( $cats as $t ) : ?>
@@ -193,7 +193,7 @@ final class ImportPage {
 					</select>
 				</label>
 			<?php endif; ?>
-			<label><input type="checkbox" name="draft" value="1" /> <?php esc_html_e( 'Create as drafts', 'offer-link-cloaker' ); ?></label>
+			<label><input type="checkbox" name="draft" value="1" /> <?php esc_html_e( 'Create as drafts', 'bignall-offer-links' ); ?></label>
 		</p>
 		<?php
 	}
@@ -202,18 +202,18 @@ final class ImportPage {
 		$cats = get_terms( array( 'taxonomy' => Links::TAXONOMY, 'hide_empty' => false ) );
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="alc_import_pasted" />
-			<?php wp_nonce_field( 'alc_import_pasted' ); ?>
-			<p><label for="alc_pasted"><?php esc_html_e( 'Affiliate links, one per line. Add a name with “Name | URL”; otherwise rename the links afterwards.', 'offer-link-cloaker' ); ?></label></p>
-			<textarea id="alc_pasted" name="links" rows="10" class="large-text code" placeholder="Super Traffic Bot | https://warriorplus.com/o2/a/abc123/0&#10;https://www.jvzoo.com/c/12345/67890"></textarea>
+			<input type="hidden" name="action" value="bignall_ol_import_pasted" />
+			<?php wp_nonce_field( 'bignall_ol_import_pasted' ); ?>
+			<p><label for="bignall_ol_pasted"><?php esc_html_e( 'Affiliate links, one per line. Add a name with “Name | URL”; otherwise rename the links afterwards.', 'bignall-offer-links' ); ?></label></p>
+			<textarea id="bignall_ol_pasted" name="links" rows="10" class="large-text code" placeholder="Super Traffic Bot | https://warriorplus.com/o2/a/abc123/0&#10;https://www.jvzoo.com/c/12345/67890"></textarea>
 			<p class="description">
 				<?php
 				/* translators: %d: max lines */
-				echo esc_html( sprintf( __( 'Up to %d per batch. Links from any network work. WarriorPlus links are matched to your offers on the next sync; JVZoo links get their product name from JVZoo when you leave the name out. Links you already have are skipped.', 'offer-link-cloaker' ), self::PASTE_MAX ) );
+				echo esc_html( sprintf( __( 'Up to %d per batch. Links from any network work. WarriorPlus links are matched to your offers on the next sync; JVZoo links get their product name from JVZoo when you leave the name out. Links you already have are skipped.', 'bignall-offer-links' ), self::PASTE_MAX ) );
 				?>
 			</p>
 			<?php self::importOptions( $cats ); ?>
-			<?php submit_button( __( 'Create cloaked links', 'offer-link-cloaker' ) ); ?>
+			<?php submit_button( __( 'Create cloaked links', 'bignall-offer-links' ) ); ?>
 		</form>
 		<?php
 	}
@@ -222,7 +222,7 @@ final class ImportPage {
 
 	private static function guard( string $nonce ): void {
 		if ( ! current_user_can( 'edit_posts' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do that.', 'offer-link-cloaker' ), 403 );
+			wp_die( esc_html__( 'You are not allowed to do that.', 'bignall-offer-links' ), 403 );
 		}
 		check_admin_referer( $nonce );
 	}
@@ -238,7 +238,7 @@ final class ImportPage {
 	}
 
 	public static function handleOffers(): void {
-		self::guard( 'alc_import_offers' );
+		self::guard( 'bignall_ol_import_offers' );
 		// phpcs:disable WordPress.Security.NonceVerification -- Verified in guard().
 		$slug     = sanitize_key( wp_unslash( $_POST['source'] ?? '' ) );
 		$selected = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['offers'] ?? array() ) );
@@ -247,7 +247,7 @@ final class ImportPage {
 		$source = App::instance()->sources->get( $slug );
 		$back   = self::url( array( 'tab' => $slug ) );
 		if ( ! $source || ! $selected ) {
-			Notices::flash( 'warning', __( 'No offers were selected.', 'offer-link-cloaker' ) );
+			Notices::flash( 'warning', __( 'No offers were selected.', 'bignall-offer-links' ) );
 			wp_safe_redirect( $back );
 			exit;
 		}
@@ -276,7 +276,7 @@ final class ImportPage {
 	}
 
 	public static function handlePasted(): void {
-		self::guard( 'alc_import_pasted' );
+		self::guard( 'bignall_ol_import_pasted' );
 		$text = sanitize_textarea_field( wp_unslash( $_POST['links'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		$rows = array_slice( Importer::parsePasted( $text ), 0, self::PASTE_MAX );
 
@@ -286,9 +286,9 @@ final class ImportPage {
 				$r['offer'],
 				match ( $r['status'] ) {
 					'created' => array( 'post_id' => $r['post_id'], 'created' => true ),
-					'exists'  => new \WP_Error( 'alc_exists', __( 'Already has a cloaked link; skipped.', 'offer-link-cloaker' ) ),
+					'exists'  => new \WP_Error( 'bignall_ol_exists', __( 'Already has a cloaked link; skipped.', 'bignall-offer-links' ) ),
 					'renamed' => array( 'post_id' => $r['post_id'], 'created' => false ),
-					default   => $r['error'] ?? new \WP_Error( 'alc_error', __( 'Could not import.', 'offer-link-cloaker' ) ),
+					default   => $r['error'] ?? new \WP_Error( 'bignall_ol_error', __( 'Could not import.', 'bignall-offer-links' ) ),
 				},
 			);
 		}
@@ -298,13 +298,13 @@ final class ImportPage {
 	}
 
 	public static function handleSync(): void {
-		self::guard( 'alc_sync_now' );
+		self::guard( 'bignall_ol_sync_now' );
 		$r = Sync::run();
 		if ( $r['errors'] ) {
-			Notices::flash( 'error', __( 'Sync failed:', 'offer-link-cloaker' ), $r['errors'] );
+			Notices::flash( 'error', __( 'Sync failed:', 'bignall-offer-links' ), $r['errors'] );
 		} else {
 			/* translators: 1: links checked, 2: links that can't earn */
-			Notices::flash( 'success', sprintf( __( 'Sync finished: %1$d links checked, %2$d point to offers you can no longer earn from.', 'offer-link-cloaker' ), $r['updated'] + $r['created'], $r['dead'] ) );
+			Notices::flash( 'success', sprintf( __( 'Sync finished: %1$d links checked, %2$d point to offers you can no longer earn from.', 'bignall-offer-links' ), $r['updated'] + $r['created'], $r['dead'] ) );
 		}
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'edit.php?post_type=' . Links::POST_TYPE ) );
 		exit;
@@ -320,22 +320,22 @@ final class ImportPage {
 				$bad[] = $label . ' – ' . $r->get_error_message();
 				continue;
 			}
-			$cloaked = 'publish' === get_post_status( $r['post_id'] ) ? Links::cloakedUrl( $r['post_id'] ) : __( '(draft)', 'offer-link-cloaker' );
+			$cloaked = 'publish' === get_post_status( $r['post_id'] ) ? Links::cloakedUrl( $r['post_id'] ) : __( '(draft)', 'bignall-offer-links' );
 			// Link each new cloaked URL to its edit screen (WP Foundation escapes text and URL).
 			$ok[] = array(
-				'text' => html_entity_decode( get_the_title( $r['post_id'] ), ENT_QUOTES, 'UTF-8' ) . ' → ' . $cloaked . ( empty( $r['created'] ) ? ' ' . __( '(renamed)', 'offer-link-cloaker' ) : '' ),
+				'text' => html_entity_decode( get_the_title( $r['post_id'] ), ENT_QUOTES, 'UTF-8' ) . ' → ' . $cloaked . ( empty( $r['created'] ) ? ' ' . __( '(renamed)', 'bignall-offer-links' ) : '' ),
 				'url'  => (string) get_edit_post_link( $r['post_id'], 'raw' ),
 			);
 		}
 		if ( $ok ) {
 			/* translators: %d: count */
-			Notices::flash( 'success', sprintf( _n( '%d cloaked link created:', '%d cloaked links created:', count( $ok ), 'offer-link-cloaker' ), count( $ok ) ), $ok );
+			Notices::flash( 'success', sprintf( _n( '%d cloaked link created:', '%d cloaked links created:', count( $ok ), 'bignall-offer-links' ), count( $ok ) ), $ok );
 		}
 		if ( $bad ) {
-			Notices::flash( 'warning', __( 'Not imported:', 'offer-link-cloaker' ), $bad );
+			Notices::flash( 'warning', __( 'Not imported:', 'bignall-offer-links' ), $bad );
 		}
 		if ( ! $ok && ! $bad ) {
-			Notices::flash( 'warning', __( 'Nothing to import.', 'offer-link-cloaker' ) );
+			Notices::flash( 'warning', __( 'Nothing to import.', 'bignall-offer-links' ) );
 		}
 	}
 }

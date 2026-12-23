@@ -2,19 +2,19 @@
 /**
  * Click log table (created, updated and dropped by WP Foundation).
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
-use AffLinkCloaker\Vendor\Bignall\WPFoundation\Database\Table;
+use BignallOL\Vendor\Bignall\WPFoundation\Database\Table;
 
 final class ClicksTable extends Table {
 
 	public function name(): string {
-		return 'alc_clicks';
+		return 'bignall_ol_clicks';
 	}
 
 	public function columns(): string {

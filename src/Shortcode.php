@@ -1,22 +1,22 @@
 <?php
 /**
- * [alc_link] shortcode.
+ * [bignall_ol_link] shortcode.
  *
- *   [alc_link slug="my-offer"]Get it now[/alc_link]
- *   [alc_link id="42" subid="sidebar" class="button"]
- *   [alc_link slug="my-offer" url_only="1"]   Prints just the cloaked URL.
+ *   [bignall_ol_link slug="my-offer"]Get it now[/bignall_ol_link]
+ *   [bignall_ol_link id="42" subid="sidebar" class="button"]
+ *   [bignall_ol_link slug="my-offer" url_only="1"]   Prints just the cloaked URL.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
 final class Shortcode {
 
 	public static function init(): void {
-		add_shortcode( 'alc_link', array( self::class, 'render' ) );
+		add_shortcode( 'bignall_ol_link', array( self::class, 'render' ) );
 	}
 
 	/**
@@ -33,7 +33,7 @@ final class Shortcode {
 				'url_only' => '',
 			),
 			$atts,
-			'alc_link'
+			'bignall_ol_link'
 		);
 
 		$post = $atts['id'] ? get_post( (int) $atts['id'] ) : Links::findBySlug( (string) $atts['slug'] );
@@ -68,7 +68,7 @@ final class Shortcode {
 		return sprintf(
 			'<a href="%s" class="%s"%s rel="%s">%s</a>',
 			esc_url( $url ),
-			esc_attr( trim( 'alc-link ' . $class ) ),
+			esc_attr( trim( 'bignall-ol-link ' . $class ) ),
 			$target,
 			esc_attr( implode( ' ', $rel ) ),
 			$inner_html

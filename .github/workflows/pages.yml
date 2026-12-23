@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes site/ to https://bignall.github.io/offer-link-cloaker/.
+# Publishes site/ to https://bignall.github.io/bignall-offer-links/.
 # One-time setup: repository Settings → Pages → Source: "GitHub Actions".
 
 on:

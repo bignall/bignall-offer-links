@@ -12,15 +12,15 @@
  * doesn't count as a click on anyone's link. Sub-IDs are passed as JVZoo's tracking ID, `?tid=`,
  * so they show up in JVZoo's affiliate stats.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker\Sources\JVZoo;
+namespace BignallOL\Sources\JVZoo;
 
-use AffLinkCloaker\Sources\Offer;
-use AffLinkCloaker\Sources\Source;
+use BignallOL\Sources\Offer;
+use BignallOL\Sources\Source;
 
 final class JVZooSource implements Source {
 
@@ -50,7 +50,7 @@ final class JVZooSource implements Source {
 	}
 
 	public function listOffers( bool $fresh = false ): array|\WP_Error {
-		return new \WP_Error( 'alc_jvzoo_no_listing', __( "JVZoo's API can't list the products you promote. Paste your JVZoo links instead.", 'offer-link-cloaker' ) );
+		return new \WP_Error( 'bignall_ol_jvzoo_no_listing', __( "JVZoo's API can't list the products you promote. Paste your JVZoo links instead.", 'bignall-offer-links' ) );
 	}
 
 	/**
@@ -80,7 +80,7 @@ final class JVZooSource implements Source {
 		if ( null === $link ) {
 			$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 			if ( preg_match( '/^(?:www\.)?(?:jvzoo\.com|jvz[1-9]\.com)$/', $host ) ) {
-				return new \WP_Error( 'alc_not_affiliate_link', __( 'This is a JVZoo page, not your affiliate link. JVZoo affiliate links look like https://www.jvzoo.com/c/<your affiliate ID>/<product ID>.', 'offer-link-cloaker' ) );
+				return new \WP_Error( 'bignall_ol_not_affiliate_link', __( 'This is a JVZoo page, not your affiliate link. JVZoo affiliate links look like https://www.jvzoo.com/c/<your affiliate ID>/<product ID>.', 'bignall-offer-links' ) );
 			}
 			return null;
 		}
@@ -113,7 +113,7 @@ final class JVZooSource implements Source {
 			return '';
 		}
 
-		$key    = 'alc_jvz_name_' . $product_id;
+		$key    = 'bignall_ol_jvz_name_' . $product_id;
 		$cached = get_transient( $key );
 		if ( is_string( $cached ) ) {
 			return $cached;

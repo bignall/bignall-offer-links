@@ -5,21 +5,21 @@
  *
  * A network is a term, so links can be filtered by it; a link has one network at most.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
 final class Networks {
 
-	public const TAXONOMY     = 'alc_network';
-	public const DOMAINS_META = '_alc_domains'; // Term meta: domains separated by spaces.
-	public const MANUAL_META  = '_alc_network_manual'; // Post meta: "1" when the network was chosen by hand.
+	public const TAXONOMY     = 'bignall_ol_network';
+	public const DOMAINS_META = '_bignall_ol_domains'; // Term meta: domains separated by spaces.
+	public const MANUAL_META  = '_bignall_ol_network_manual'; // Post meta: "1" when the network was chosen by hand.
 
 	/** Set once the starter networks were added, so ones the user deletes don't come back. */
-	public const SEEDED_OPTION = 'alc_networks_seeded';
+	public const SEEDED_OPTION = 'bignall_ol_networks_seeded';
 
 	public static function init(): void {
 		add_action( 'init', array( self::class, 'register' ) );
@@ -56,18 +56,18 @@ final class Networks {
 			Links::POST_TYPE,
 			array(
 				'labels'                => array(
-					'name'                       => __( 'Networks', 'offer-link-cloaker' ),
-					'singular_name'              => __( 'Network', 'offer-link-cloaker' ),
-					'menu_name'                  => __( 'Networks', 'offer-link-cloaker' ),
-					'search_items'               => __( 'Search Networks', 'offer-link-cloaker' ),
-					'all_items'                  => __( 'All Networks', 'offer-link-cloaker' ),
-					'edit_item'                  => __( 'Edit Network', 'offer-link-cloaker' ),
-					'view_item'                  => __( 'View Network', 'offer-link-cloaker' ),
-					'update_item'                => __( 'Update Network', 'offer-link-cloaker' ),
-					'add_new_item'               => __( 'Add Network', 'offer-link-cloaker' ),
-					'new_item_name'              => __( 'New Network Name', 'offer-link-cloaker' ),
-					'not_found'                  => __( 'No networks found.', 'offer-link-cloaker' ),
-					'back_to_items'              => __( '&larr; Go to Networks', 'offer-link-cloaker' ),
+					'name'                       => __( 'Networks', 'bignall-offer-links' ),
+					'singular_name'              => __( 'Network', 'bignall-offer-links' ),
+					'menu_name'                  => __( 'Networks', 'bignall-offer-links' ),
+					'search_items'               => __( 'Search Networks', 'bignall-offer-links' ),
+					'all_items'                  => __( 'All Networks', 'bignall-offer-links' ),
+					'edit_item'                  => __( 'Edit Network', 'bignall-offer-links' ),
+					'view_item'                  => __( 'View Network', 'bignall-offer-links' ),
+					'update_item'                => __( 'Update Network', 'bignall-offer-links' ),
+					'add_new_item'               => __( 'Add Network', 'bignall-offer-links' ),
+					'new_item_name'              => __( 'New Network Name', 'bignall-offer-links' ),
+					'not_found'                  => __( 'No networks found.', 'bignall-offer-links' ),
+					'back_to_items'              => __( '&larr; Go to Networks', 'bignall-offer-links' ),
 				),
 				'public'                => false,
 				'show_ui'               => true,

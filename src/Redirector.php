@@ -2,12 +2,12 @@
 /**
  * Serves /{prefix}/{slug}[/{subid}]/ by redirecting to the affiliate URL.
  *
- * @package AffLinkCloaker
+ * @package BignallOL
  */
 
 declare(strict_types=1);
 
-namespace AffLinkCloaker;
+namespace BignallOL;
 
 final class Redirector {
 
@@ -19,8 +19,8 @@ final class Redirector {
 
 	public static function addRewriteRules(): void {
 		$prefix = preg_quote( (string) Settings::get( 'prefix' ), '#' );
-		add_rewrite_rule( '^' . $prefix . '/([^/]+)/([^/]+)/?$', 'index.php?alc=$matches[1]&alc_subid=$matches[2]', 'top' );
-		add_rewrite_rule( '^' . $prefix . '/([^/]+)/?$', 'index.php?alc=$matches[1]', 'top' );
+		add_rewrite_rule( '^' . $prefix . '/([^/]+)/([^/]+)/?$', 'index.php?bignall_ol=$matches[1]&bignall_ol_subid=$matches[2]', 'top' );
+		add_rewrite_rule( '^' . $prefix . '/([^/]+)/?$', 'index.php?bignall_ol=$matches[1]', 'top' );
 	}
 
 	/**
@@ -28,39 +28,33 @@ final class Redirector {
 	 * @return list<string>
 	 */
 	public static function queryVars( array $vars ): array {
-		$vars[] = 'alc';
-		$vars[] = 'alc_subid';
+		$vars[] = 'bignall_ol';
+		$vars[] = 'bignall_ol_subid';
 		return $vars;
 	}
 
 	public static function handle(): void {
-		$slug = (string) get_query_var( 'alc' );
+		[ $slug, $subid ] = self::requested();
 		if ( '' === $slug ) {
 			return;
 		}
 
-		$post  = Links::findBySlug( $slug );
-		$subid = sanitize_text_field( (string) get_query_var( 'alc_subid' ) );
-		$url   = $post ? Links::destination( $post->ID, $subid ) : '';
+		$post = Links::findBySlug( $slug );
+		$url  = $post ? Links::destination( $post->ID, $subid ) : '';
 		if ( '' === $url ) {
 			self::notFound();
 			return;
 		}
 
-		if ( Settings::get( 'pass_query' ) && ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			$extra = array_diff_key( wp_unslash( $_GET ), array_flip( array( 'alc', 'alc_subid' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-			$extra = array_filter( $extra, 'is_scalar' );
-			if ( $extra ) {
-				$url = add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $extra ) ), $url );
-			}
+		if ( Settings::get( 'pass_query' ) ) {
+			$url = self::withVisitorQuery( $url );
 		}
 
 		if ( Clicks::shouldCount() ) {
 			Clicks::record( $post->ID, $subid );
 		}
 
-		do_action_deprecated( 'alc_before_redirect', array( $post->ID, $url, $subid ), '0.5.1', 'offer_link_cloaker_before_redirect' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Old name, kept working for existing code.
-		do_action( 'offer_link_cloaker_before_redirect', $post->ID, $url, $subid );
+		do_action( 'bignall_ol_before_redirect', $post->ID, $url, $subid );
 
 		$type = (int) Links::meta( $post->ID, 'redirect_type' );
 		if ( ! array_key_exists( $type, Settings::redirectTypes() ) ) {
@@ -70,8 +64,41 @@ final class Redirector {
 		nocache_headers();
 		header( 'X-Robots-Tag: noindex, nofollow', true );
 		// wp_redirect, not wp_safe_redirect: affiliate destinations are external by design.
-		wp_redirect( esc_url_raw( $url ), $type, 'Offer Link Cloaker' ); // phpcs:ignore WordPress.Security.SafeRedirect
+		wp_redirect( esc_url_raw( $url ), $type, 'Bignall Offer Links' ); // phpcs:ignore WordPress.Security.SafeRedirect
 		exit;
+	}
+
+	/**
+	 * The link and sub-ID this request asks for, or empty strings.
+	 *
+	 * @return array{string, string}
+	 */
+	private static function requested(): array {
+		$slug = (string) get_query_var( 'bignall_ol' );
+		if ( '' !== $slug ) {
+			return array( $slug, sanitize_text_field( (string) get_query_var( 'bignall_ol_subid' ) ) );
+		}
+		// With plain permalinks, links shared before 0.7.0 look like ?alc=name&alc_subid=x.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- A public link.
+		if ( isset( $_GET['alc'] ) && is_string( $_GET['alc'] ) && get_option( PrefixMigration::MOVED_OPTION ) ) {
+			$subid = isset( $_GET['alc_subid'] ) && is_string( $_GET['alc_subid'] ) ? sanitize_text_field( wp_unslash( $_GET['alc_subid'] ) ) : '';
+			return array( sanitize_title( wp_unslash( $_GET['alc'] ) ), $subid );
+		}
+		// phpcs:enable
+		return array( '', '' );
+	}
+
+	/** The destination with the visitor's own query-string parameters added, such as utm_source. */
+	private static function withVisitorQuery( string $url ): string {
+		$extra = array();
+		foreach ( array_keys( $_GET ) as $key ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A public link.
+			$name = sanitize_text_field( (string) $key );
+			if ( '' === $name || in_array( $name, array( 'bignall_ol', 'bignall_ol_subid', 'alc', 'alc_subid' ), true ) || ! isset( $_GET[ $key ] ) || ! is_string( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				continue;
+			}
+			$extra[ rawurlencode( $name ) ] = rawurlencode( sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+		return $extra ? add_query_arg( $extra, $url ) : $url;
 	}
 
 	/** Render the theme's 404 for unknown or broken links. */
