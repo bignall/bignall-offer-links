@@ -66,6 +66,7 @@ final class Bootstrap {
 			->flushRewriteRules()
 			->task( new Tasks\CleanupTask() )
 			->migration( '0.2.0', array( Migrations::class, 'storeBuiltDestinations' ) )
+			->migration( '0.7.1', array( Migrations::class, 'repairDescriptions' ) )
 			->deactivationSurvey()
 			->deleteDataOnUninstall( static fn (): bool => (bool) Settings::get( 'remove_data' ) )
 			->onReady( static fn ( Plugin $plugin ) => App::boot( $plugin ) )

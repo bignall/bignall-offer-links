@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 use BignallOL\Importer;
 use BignallOL\Links;
+use BignallOL\Migrations;
 use BignallOL\Networks;
 use BignallOL\Sources\JVZoo\JVZooSource;
 use BignallOL\Sources\WarriorPlus\WarriorPlusSource;
@@ -53,6 +54,14 @@ final class NetworksTest extends TestCase {
 		self::assertSame( 'Mine', $source->offerFromUrl( 'https://jvz3.com/c/12/34', 'Mine' )->name );
 		self::assertTrue( JVZooSource::isStandInName( 'JVZoo product 34' ) );
 		self::assertFalse( JVZooSource::isStandInName( 'JVZoo product 34 review' ) );
+	}
+
+	public function test_repeated_escaping_is_undone(): void {
+		foreach ( array( 'don&#039;t', 'don&#39;t', 'don&amp;#039;t', 'don&amp;amp;#039;t' ) as $broken ) {
+			self::assertSame( "don't", Migrations::unescape( $broken ) );
+		}
+		self::assertSame( 'A & B', Migrations::unescape( 'A &amp;amp; B' ) );
+		self::assertSame( 'A &amp; B', Migrations::unescape( 'A &amp; B' ) );
 	}
 
 	public function test_warriorplus_records(): void {

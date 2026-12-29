@@ -112,6 +112,7 @@ Offer Link Cloaker is now Bignall Offer Links. Your links, clicks and settings m
 
 = 0.7.1 =
 * The plugin no longer loads JVZoo pages to look up product names. Type a name when you paste a JVZoo link ("Name | URL"), or rename the link afterwards. Links you already have keep their names.
+* Fixed: each time you saved a link, apostrophes, quotes and & signs in its short description turned into code such as &#039;. Descriptions already affected are repaired when you update.
 
 = 0.7.0 =
 * Offer Link Cloaker is now Bignall Offer Links. Installing it moves your links, clicks, networks, categories and settings over, turns the old plugin off, and keeps the links you've shared working. The shortcode is now `[bignall_ol_link]`; the ones in your posts, widgets and page builder content are changed for you.

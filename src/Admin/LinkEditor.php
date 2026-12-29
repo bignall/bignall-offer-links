@@ -108,10 +108,12 @@ final class LinkEditor {
 	}
 
 	public static function renderDescription( WP_Post $post ): void {
+		// The edit screen's own $post is already escaped, so read the saved text and escape that.
+		$text = (string) get_post_field( 'post_excerpt', $post->ID, 'raw' );
 		printf(
 			'<label class="screen-reader-text" for="excerpt">%s</label><textarea rows="3" cols="40" name="excerpt" id="excerpt" class="large-text">%s</textarea><p class="description">%s</p>',
 			esc_html__( 'Short description', 'bignall-offer-links' ),
-			esc_textarea( $post->post_excerpt ),
+			esc_textarea( $text ),
 			esc_html__( 'A sentence or two about the product, for your own reference. It isn’t shown on the site yet.', 'bignall-offer-links' )
 		);
 	}
