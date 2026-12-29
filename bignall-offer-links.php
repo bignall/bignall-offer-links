@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Bignall Offer Links
  * Plugin URI:        https://rbcreativesolutions.net/bignall-offer-links/
- * Description:       Import your affiliate offers from WarriorPlus and JVZoo and turn them into short, cloaked, trackable redirect links you can use on this site or anywhere else.
- * Version:           0.7.0
+ * Description:       Import your affiliate offers from WarriorPlus, or paste links from any network, and turn them into short, cloaked, trackable redirect links you can use on this site or anywhere else.
+ * Version:           0.7.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            RB Creative Solutions

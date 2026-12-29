@@ -1,6 +1,6 @@
 <?php
 /**
- * REST API used by the browser extension to send affiliate links to this site.
+ * REST API for adding affiliate links to this site from your own tools.
  *
  *   GET  /wp-json/bignall-ol/v1/status   Check the connection and the user's permissions.
  *   POST /wp-json/bignall-ol/v1/links    Import links: {"links":[{"url":"…","name":"…"}],"draft":false}

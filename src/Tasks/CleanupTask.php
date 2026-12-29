@@ -30,7 +30,7 @@ final class CleanupTask extends AbstractTask {
 		delete_option( PrefixMigration::MOVED_OPTION );
 		WarriorPlusSource::forgetCache();
 
-		// Cached JVZoo product names: one transient per product, so match them by prefix.
+		// Product names cached by 0.7.0 and earlier: one transient per product, so match them by prefix.
 		global $wpdb;
 		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(

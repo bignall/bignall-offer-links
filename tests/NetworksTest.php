@@ -46,8 +46,13 @@ final class NetworksTest extends TestCase {
 	public function test_jvzoo_links_and_names(): void {
 		self::assertSame( array( 'affiliate' => '12', 'product' => '34' ), JVZooSource::parseLink( 'https://jvz3.com/c/12/34' ) );
 		self::assertNull( JVZooSource::parseLink( 'https://www.jvzoo.com/products/34' ) );
-		self::assertSame( 'My Product', JVZooSource::nameFromInfoPage( '<title>My Product - Affiliate Information - JVZoo</title>' ) );
-		self::assertSame( '', JVZooSource::nameFromInfoPage( '<title>Login - JVZoo</title>' ) );
+
+		// No WordPress HTTP functions exist here, so this would fail if it asked JVZoo for anything.
+		$source = new JVZooSource();
+		self::assertSame( 'JVZoo product 34', $source->offerFromUrl( 'https://jvz3.com/c/12/34' )->name );
+		self::assertSame( 'Mine', $source->offerFromUrl( 'https://jvz3.com/c/12/34', 'Mine' )->name );
+		self::assertTrue( JVZooSource::isStandInName( 'JVZoo product 34' ) );
+		self::assertFalse( JVZooSource::isStandInName( 'JVZoo product 34 review' ) );
 	}
 
 	public function test_warriorplus_records(): void {

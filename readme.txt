@@ -5,7 +5,7 @@ Tags: affiliate links, link cloaking, redirect, click tracking, affiliate market
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Website and guide: https://bignall.github.io/bignall-offer-links/
 Bignall Offer Links gives each affiliate offer a short link on your own site, such as https://yoursite.com/go/ai-video-maker/. Use it in posts, emails and social media. If the offer's address changes, you change it in one place.
 
 * **Import from WarriorPlus.** Add your API key and see every offer you're an affiliate for, with an "Approved only" filter. Tick the ones you want and get a link for each.
-* **Paste links from any network**, one per line ("Name | URL", or just the URL). JVZoo product names are filled in for you. If you paste a network's page instead of your affiliate link, you're told what to use instead.
+* **Paste links from any network**, one per line ("Name | URL", or just the URL). If you paste a network's page instead of your affiliate link, you're told what to use instead.
 * **Links that stay current.** Twice a day, the plugin picks up changed affiliate addresses and renamed offers from WarriorPlus, and flags offers that have ended or that you've been paused from. It can also add links for newly approved offers.
 * **Fallback page.** Send clicks on ended offers somewhere useful instead of to a page that won't pay you.
 * **Click counts**: total, last 30 days and last 7 days. Add a sub-ID, as in /go/ai-video-maker/facebook/, and it's recorded with the click. Bots and link previews aren't counted, and IP addresses are stored only as salted hashes.
@@ -51,7 +51,7 @@ No. You can paste links from any affiliate network.
 
 = Can it list my JVZoo offers? =
 
-JVZoo's API only covers vendors, so the plugin can't list the offers you promote. Paste your JVZoo links, or use the free browser extension, which reads your Approved Products page while you're signed in and sends the products to your site: https://bignall.github.io/bignall-offer-links/extension.html
+JVZoo's API only covers vendors, so the plugin can't list the offers you promote. Paste your JVZoo links instead, as "Name | URL". Without a name, a link is called "JVZoo product" and its number until you rename it. The plugin never contacts JVZoo.
 
 = Does the network see my sub-IDs? =
 
@@ -73,7 +73,7 @@ Nothing, unless you tick "Delete all links, click history and settings when the 
 
 == REST API ==
 
-Used by the browser extension. Sign in with an Application Password (Users → Profile).
+For adding links from your own tools. Sign in with an Application Password (Users → Profile).
 
     GET  /wp-json/bignall-ol/v1/status
     POST /wp-json/bignall-ol/v1/links   {"links":[{"url":"https://www.jvzoo.com/c/1/2","name":"Optional"}],"draft":false}
@@ -93,7 +93,6 @@ The names from before 0.7.0 (`offer_link_cloaker_…` and `alc_…`) no longer w
 Bignall Offer Links contacts outside services only for the features you use:
 
 * **WarriorPlus** (warriorplus.com). When you add a WarriorPlus API key, the plugin sends it to the WarriorPlus API to list your affiliate offers and their links: when you open Import Offers, reload the list, sync or test the connection, and twice a day while the sync is on. Nothing else about your site or visitors is sent. Terms: https://warriorplus.com/legal/tos. Privacy policy: https://warriorplus.com/legal/privacy
-* **JVZoo** (jvzoo.com). When you add a JVZoo link without a name, the plugin loads that product's public JVZoo page to read its name. Only the product number is sent, as part of the page address. Terms: https://www.jvzoo.com/terms. Privacy policy: https://www.jvzoo.com/privacy
 * **RB Creative Solutions** (rbcreativesolutions.net), only if you choose to register (free and optional, from the box on the Settings screen). When you submit the form, it sends your name, email address, site address, plugin version, WordPress version and language. The plugin works the same if you don't register. You confirm your address by email first. Registering means occasional emails about plugin updates; regular tips and news need their own tick box, and every email has an unsubscribe link. Terms: https://rbcreativesolutions.net/terms/. Privacy policy: https://rbcreativesolutions.net/privacy-policy/
 
 Visitors who click a link are redirected to the address you set. The plugin itself sends nothing about them anywhere. The deactivation survey keeps answers on your own site.
@@ -111,12 +110,14 @@ Offer Link Cloaker is now Bignall Offer Links. Your links, clicks and settings m
 
 == Changelog ==
 
+= 0.7.1 =
+* The plugin no longer loads JVZoo pages to look up product names. Type a name when you paste a JVZoo link ("Name | URL"), or rename the link afterwards. Links you already have keep their names.
+
 = 0.7.0 =
 * Offer Link Cloaker is now Bignall Offer Links. Installing it moves your links, clicks, networks, categories and settings over, turns the old plugin off, and keeps the links you've shared working. The shortcode is now `[bignall_ol_link]`; the ones in your posts, widgets and page builder content are changed for you.
 * Developers: hooks start with `bignall_ol_`, the namespace is `BignallOL`, the REST address is `bignall-ol/v1`, and links made by the shortcode have the class `bignall-ol-link`. The old names no longer work.
 * Filter the Offer Links list by link category, or show links with no category. Use it together with the network filter.
 * The Settings screen has a box with ways to support the plugin, and free, optional registration.
-* Browser extension 0.2.0 works with the new name, and with older versions of the plugin.
 * Built on WP Foundation 0.1.11.
 
 = 0.6.0 =
@@ -145,13 +146,11 @@ Offer Link Cloaker is now Bignall Offer Links. Your links, clicks and settings m
 * A short note at the bottom of Settings, and a link on the Plugins screen, about Where to Buy and its Pro add-on. Hidden once Where to Buy Pro is active.
 
 = 0.3.1 =
-* Browser extension 0.1.1: reads each product's name and your link from JVZoo's own "Get Link" boxes, so products are no longer named "Seller Information", and JVZoo's "Product of the day" banner is no longer picked up as one of your products.
 * Sending a product again renames a link whose title is only a label ("Seller Information", "Integrations", "Bonuses") to the real product name, and updates its address to match.
 
 = 0.3.0 =
-* JVZoo support: paste JVZoo affiliate links; product names are looked up from JVZoo, sub-IDs are passed as JVZoo's tid tracking ID, and the same product isn't added twice.
+* JVZoo support: paste JVZoo affiliate links; sub-IDs are passed as JVZoo's tid tracking ID, and the same product isn't added twice.
 * Pasting a network's page instead of your affiliate link (e.g. a WarriorPlus offer page) is now rejected with an explanation instead of becoming a link that earns nothing.
-* Browser extension for JVZoo's Approved Products page, and a REST API (alc/v1) it uses to create links.
 * Edit screen: the shortcode is a proper row with a Copy button, and WordPress's Excerpt box is now a "Short description" box for your own notes.
 * Links list: new Shortcode column with a Copy button.
 * Developers: the `Source` interface gained `hasOfferApi()` and `applySubId()`, and `offerFromUrl()` may return a WP_Error. Custom sources registered with `alc_register_sources` need updating.

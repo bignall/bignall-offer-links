@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace BignallOL;
 
+use BignallOL\Sources\JVZoo\JVZooSource;
 use BignallOL\Sources\Offer;
 use WP_Error;
 
@@ -37,6 +38,8 @@ final class Importer {
 		);
 
 		$existing = Links::findExisting( $offer->source, $offer->offerId, $offer->affiliateUrl );
+		// "JVZoo product 123" only names a new link. It must never replace a real name.
+		$has_name = '' !== $offer->name && ! ( $existing && JVZooSource::isStandInName( $offer->name ) );
 
 		if ( ! $existing ) {
 			if ( $args['update_only'] ) {
@@ -69,7 +72,7 @@ final class Importer {
 			$post    = get_post( $post_id );
 			$old     = (string) get_post_meta( $post_id, self::NETWORK_NAME_META, true );
 			// Rename only if the current title is one we set (not one the user typed or edited).
-			if ( $post && '' !== $offer->name && '' !== $old && $offer->name !== $old && $post->post_title === $old && ! $args['custom_name'] ) {
+			if ( $post && $has_name && '' !== $old && $offer->name !== $old && $post->post_title === $old && ! $args['custom_name'] ) {
 				wp_update_post( wp_slash( array( 'ID' => $post_id, 'post_title' => $offer->name ) ) );
 			}
 		}
@@ -90,7 +93,7 @@ final class Importer {
 			Links::setMeta( $post_id, 'offer_status', $offer->offerStatus );
 			Links::setMeta( $post_id, 'synced_at', time() );
 		}
-		if ( '' !== $offer->name && ! $args['custom_name'] ) {
+		if ( $has_name && ! $args['custom_name'] ) {
 			update_post_meta( $post_id, self::NETWORK_NAME_META, $offer->name );
 		}
 		if ( $args['category'] ) {
@@ -149,8 +152,8 @@ final class Importer {
 	}
 
 	/**
-	 * Titles that are labels, not product names. Extension 0.1.0 took JVZoo's product-page tab
-	 * links ("Seller Information", "Integrations", "Bonuses") for product names.
+	 * Titles that are labels, not product names. Some links made before 0.3.1 have one of these
+	 * instead of the product's name.
 	 */
 	private const PLACEHOLDER_TITLES = array( 'seller information', 'integrations', 'bonuses', 'details', 'info', 'get link' );
 

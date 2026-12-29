@@ -28,6 +28,10 @@ if ( ! function_exists( 'wp_parse_url' ) ) {
 		return is_string( $data ) && 1 === preg_match( '/^(?:[aOCE]:\d+:.*\}|s:\d+:".*";|[bid]:[0-9.E+-]+;|N;)$/s', trim( $data ) );
 	}
 
+	function esc_url_raw( $url ): string {
+		return (string) $url;
+	}
+
 	function sanitize_text_field( $text ): string {
 		return trim( strip_tags( (string) $text ) );
 	}

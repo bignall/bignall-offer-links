@@ -209,7 +209,7 @@ final class ImportPage {
 			<p class="description">
 				<?php
 				/* translators: %d: max lines */
-				echo esc_html( sprintf( __( 'Up to %d per batch. Links from any network work. WarriorPlus links are matched to your offers on the next sync; JVZoo links get their product name from JVZoo when you leave the name out. Links you already have are skipped.', 'bignall-offer-links' ), self::PASTE_MAX ) );
+				echo esc_html( sprintf( __( 'Up to %d per batch. Links from any network work. WarriorPlus links are matched to your offers on the next sync; JVZoo links without a name are called “JVZoo product” and their number until you rename them. Links you already have are skipped.', 'bignall-offer-links' ), self::PASTE_MAX ) );
 				?>
 			</p>
 			<?php self::importOptions( $cats ); ?>

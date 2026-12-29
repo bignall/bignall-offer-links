@@ -19,7 +19,6 @@
 		<nav class="nav" aria-label="Main">
 			<a href="index.html">Home</a>
 			<a href="guide.html" aria-current="page">Guide</a>
-			<a href="extension.html">JVZoo extension</a>
 			<a href="https://github.com/bignall/bignall-offer-links/releases/latest">Download</a>
 			<a href="https://github.com/bignall/bignall-offer-links">GitHub</a>
 		</nav>
@@ -69,15 +68,11 @@
 		<h2 id="paste">Paste links</h2>
 		<p>For any network, open <strong>Import Offers → Paste links</strong> and paste your affiliate links, one per line. Add a name with <code>Name | URL</code>:</p>
 		<pre>Hosting Partner | https://hosting.example.com/?ref=you
-https://www.jvzoo.com/c/123456/381904</pre>
+Video Course | https://www.jvzoo.com/c/123456/381904</pre>
 		<p>Links you already have are skipped. If you paste a network's page instead of your affiliate link, such as a WarriorPlus offer page, it's rejected with an explanation, because that link would earn you nothing.</p>
 
 		<h2 id="jvzoo">JVZoo</h2>
-		<p>JVZoo's API can't list the products you promote, so there are two ways to add them:</p>
-		<ul>
-			<li><strong>The browser extension (recommended):</strong> reads your Approved Products page while you're signed in and creates all the links in one click. See <a href="extension.html">JVZoo extension</a>.</li>
-			<li><strong>Paste links:</strong> paste links like <code>https://www.jvzoo.com/c/&lt;your ID&gt;/&lt;product ID&gt;</code>, or JVZoo's short <code>jvz1.com</code>–<code>jvz9.com</code> links. Leave out the name and it's looked up from JVZoo.</li>
-		</ul>
+		<p>JVZoo's API can't list the products you promote, so <a href="#paste">paste your links</a>, such as <code>https://www.jvzoo.com/c/&lt;your ID&gt;/&lt;product ID&gt;</code> or JVZoo's short <code>jvz1.com</code>–<code>jvz9.com</code> links. Put the product's name first: <code>Name | URL</code>. Without one, the link is called "JVZoo product" and its number until you rename it.</p>
 
 		<h2 id="using">Using your links</h2>
 		<p>Every link has a cloaked URL and a shortcode, each with a Copy button, on the <strong>Offer Links</strong> list and on the link's edit screen.</p>
@@ -121,7 +116,7 @@ https://www.jvzoo.com/c/123456/381904</pre>
 		<ol>
 			<li>If you use Bignall Recommendation Shelf, update it to 0.16.1 or newer first.</li>
 			<li>Install and activate Bignall Offer Links. Your links, clicks, networks, categories and settings move over, and the old plugin is turned off.</li>
-			<li>If you use Recommendation Shelf Affiliate Tools, update it to 0.9.0 or newer. Update the <a href="extension.html">browser extension</a> too.</li>
+			<li>If you use Recommendation Shelf Affiliate Tools, update it to 0.9.0 or newer.</li>
 			<li>Delete Offer Link Cloaker.</li>
 		</ol>
 		<p>Links you've already shared keep working. The shortcode is now <code>[bignall_ol_link]</code>, and the ones in your posts, widgets and page builder content are changed for you.</p>
