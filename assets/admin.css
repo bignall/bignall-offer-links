@@ -34,3 +34,7 @@
 .column-bignall_ol_clicks { width: 7%; }
 .post-type-bignall_ol_link .column-taxonomy-bignall_ol_category { width: 10%; }
 .post-type-bignall_ol_link .column-date { width: 10%; }
+.bignall-ol-shelf .bignall-ol-shelf__title { margin: 0; padding-top: 20px; }
+.bignall-ol-shelf .wpf-tabs__strip { scroll-margin-top: 140px; } /* Opening a tab by its address leaves the notices above it in view. */
+.bignall-ol-shelf__names { table-layout: fixed; }
+.bignall-ol-shelf__names select { width: 100%; max-width: 320px; }

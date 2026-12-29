@@ -5,7 +5,7 @@ Tags: affiliate links, link cloaking, redirect, click tracking, affiliate market
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.9.0
+Stable tag: 0.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,7 +112,7 @@ Offer Link Cloaker is now Bignall Offer Links. Your links, clicks and settings m
 
 == Changelog ==
 
-= 0.9.0 =
+= 0.9.1 =
 With Bignall Recommendation Shelf active:
 * Create a Recommendation Shelf item from a link, on its edit screen or in the Offer Links list. You get a draft with the link's name, short description, categories and cloaked link.
 * The Offer Links list shows which links have an item, and links to it.
