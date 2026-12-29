@@ -28,7 +28,7 @@ final class SettingsPage {
 		add_filter( 'plugin_row_meta', array( self::class, 'rowMeta' ), 10, 2 );
 	}
 
-	private static function url(): string {
+	public static function url(): string {
 		return admin_url( 'edit.php?post_type=' . Links::POST_TYPE . '&page=' . self::SLUG );
 	}
 
@@ -139,7 +139,7 @@ final class SettingsPage {
 			<form method="post" action="options.php">
 				<?php settings_fields( Settings::GROUP ); ?>
 
-				<h2>WarriorPlus</h2>
+				<h2 id="bignall-ol-warriorplus">WarriorPlus</h2>
 				<table class="form-table">
 					<tr>
 						<th><label for="bignall_ol_wp_api_key"><?php esc_html_e( 'API key', 'bignall-offer-links' ); ?></label></th>
@@ -166,7 +166,7 @@ final class SettingsPage {
 							<?php endif; ?>
 						</td>
 					</tr>
-					<tr>
+					<tr id="bignall-ol-sync">
 						<th><?php esc_html_e( 'Sync', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
@@ -203,7 +203,7 @@ final class SettingsPage {
 							</select>
 						</td>
 					</tr>
-					<tr>
+					<tr id="bignall-ol-shortcode">
 						<th><?php esc_html_e( 'Shortcode links', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
@@ -213,7 +213,7 @@ final class SettingsPage {
 							?>
 						</td>
 					</tr>
-					<tr>
+					<tr id="bignall-ol-tracking">
 						<th><?php esc_html_e( 'Tracking', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
@@ -223,7 +223,7 @@ final class SettingsPage {
 							?>
 						</td>
 					</tr>
-					<tr>
+					<tr id="bignall-ol-uninstall">
 						<th><?php esc_html_e( 'Uninstall', 'bignall-offer-links' ); ?></th>
 						<td><?php $flag( 'remove_data', __( 'Delete all links, click history and settings when the plugin is deleted', 'bignall-offer-links' ) ); ?></td>
 					</tr>

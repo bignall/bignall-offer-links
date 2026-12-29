@@ -5,7 +5,7 @@ Tags: affiliate links, link cloaking, redirect, click tracking, affiliate market
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.7.1
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ Bignall Offer Links gives each affiliate offer a short link on your own site, su
 * **Networks and categories.** Each link gets its network from its address (Amazon, ClickBank, JVZoo, Walmart, WarriorPlus and more), or choose one yourself. Filter your links by network, by category or both, and add your own networks.
 * **Redirects your way**: 301, 302 or 307, for the whole site or one link. Search engines are told not to index the links.
 * **Shortcode** for posts and pages, with rel="nofollow sponsored" added for you.
+* **A setup checklist** that ticks off each step as you finish it, and a Help page with answers that link to the setting you need.
 
 "Cloaking" here means a short address on your own site that redirects to the offer. Everyone is sent to the same place. Keep your affiliate disclosures, and check the rules of each network and ad platform before you use these links: Amazon, for example, requires that people can tell a link goes to Amazon.
 
@@ -34,7 +35,7 @@ This plugin is not affiliated with or endorsed by WarriorPlus, JVZoo or any othe
 
 == Installation ==
 
-1. Install from Plugins → Add New, or upload the zip.
+1. Install from Plugins → Add New, or upload the zip. Then open Offer Links → Setup Checklist, which takes you through the steps below.
 2. Under Settings → Permalinks, choose anything except "Plain" for links like /go/name/. With plain permalinks, links look like ?bignall_ol=name.
 3. For WarriorPlus, open Offer Links → Settings and paste your API key (in WarriorPlus: My Account → API Key). To keep it out of the database, add `define( 'BIGNALL_OL_WARRIORPLUS_API_KEY', '...' );` to wp-config.php instead.
 4. Open Offer Links → Import Offers, tick your offers and choose "Create cloaked links for selected offers". Or use the Paste links tab.
@@ -93,7 +94,7 @@ The names from before 0.7.0 (`offer_link_cloaker_…` and `alc_…`) no longer w
 Bignall Offer Links contacts outside services only for the features you use:
 
 * **WarriorPlus** (warriorplus.com). When you add a WarriorPlus API key, the plugin sends it to the WarriorPlus API to list your affiliate offers and their links: when you open Import Offers, reload the list, sync or test the connection, and twice a day while the sync is on. Nothing else about your site or visitors is sent. Terms: https://warriorplus.com/legal/tos. Privacy policy: https://warriorplus.com/legal/privacy
-* **RB Creative Solutions** (rbcreativesolutions.net), only if you choose to register (free and optional, from the box on the Settings screen). When you submit the form, it sends your name, email address, site address, plugin version, WordPress version and language. The plugin works the same if you don't register. You confirm your address by email first. Registering means occasional emails about plugin updates; regular tips and news need their own tick box, and every email has an unsubscribe link. Terms: https://rbcreativesolutions.net/terms/. Privacy policy: https://rbcreativesolutions.net/privacy-policy/
+* **RB Creative Solutions** (rbcreativesolutions.net), only if you choose to register (free and optional, from the box on the Settings and About screens). When you submit the form, it sends your name, email address, site address, plugin version, WordPress version and language. The plugin works the same if you don't register. You confirm your address by email first. Registering means occasional emails about plugin updates; regular tips and news need their own tick box, and every email has an unsubscribe link. Terms: https://rbcreativesolutions.net/terms/. Privacy policy: https://rbcreativesolutions.net/privacy-policy/
 
 Visitors who click a link are redirected to the address you set. The plugin itself sends nothing about them anywhere. The deactivation survey keeps answers on your own site.
 
@@ -109,6 +110,12 @@ Visitors who click a link are redirected to the address you set. The plugin itse
 Offer Link Cloaker is now Bignall Offer Links. Your links, clicks and settings move over. Update Bignall Recommendation Shelf to 0.16.1 first if you use it.
 
 == Changelog ==
+
+= 0.8.0 =
+* Setup Checklist: the steps from a new install to working links, with your progress in the menu. Steps tick themselves when they're done. Once you're finished, or if you hide it, it leaves the menu.
+* Help: answers to common questions, with links to the settings that fix them, and details to copy when you ask for help.
+* About: what the plugin can do, the free plugins that work with it, and more from RB Creative Solutions.
+* The plugin's screens have its own line and version number at the bottom.
 
 = 0.7.1 =
 * The plugin no longer loads JVZoo pages to look up product names. Type a name when you paste a JVZoo link ("Name | URL"), or rename the link afterwards. Links you already have keep their names.

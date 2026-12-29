@@ -39,7 +39,7 @@ final class ImportPage {
 		);
 	}
 
-	private static function url( array $args = array() ): string {
+	public static function url( array $args = array() ): string {
 		return add_query_arg( array_merge( array( 'post_type' => Links::POST_TYPE, 'page' => self::SLUG ), $args ), admin_url( 'edit.php' ) );
 	}
 

@@ -49,6 +49,10 @@ final class App {
 			Admin\NetworksPage::init();
 			Admin\ImportPage::init();
 			Admin\SettingsPage::init( $plugin );
+			Admin\SetupPage::init();
+			Admin\HelpPage::init();
+			Admin\AboutPage::init();
+			Admin\Footer::init();
 		}
 	}
 

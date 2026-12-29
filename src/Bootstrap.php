@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace BignallOL;
 
 use BignallOL\Admin\SettingsPage;
+use BignallOL\Admin\SetupPage;
 use BignallOL\Vendor\Bignall\WPFoundation\Plugin;
 use BignallOL\Vendor\Bignall\WPFoundation\Support\Handlers\RemoteRegistrationHandler;
 use BignallOL\Vendor\Bignall\WPFoundation\Support\Support;
@@ -59,6 +60,7 @@ final class Bootstrap {
 			// version option ("1") marks an existing install, so upgrade it from 0.1.0.
 			->legacyVersion( static fn (): ?string => false !== get_option( 'bignall_ol_db_version' ) ? '0.1.0' : null )
 			->options( array( Settings::OPTION => Settings::defaults() ), merge: true )
+			->options( array( SetupPage::OPTION => array() ) )
 			->tables( new ClicksTable() )
 			->postTypes( Links::POST_TYPE )
 			->taxonomies( Links::TAXONOMY, Networks::TAXONOMY )
