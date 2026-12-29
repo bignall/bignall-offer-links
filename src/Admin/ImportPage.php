@@ -15,14 +15,20 @@ use BignallOL\Links;
 use BignallOL\Sources\Offer;
 use BignallOL\Sources\Source;
 use BignallOL\Sync;
+use BignallOL\Vendor\Bignall\WPFoundation\Admin\Tabs;
 
 final class ImportPage {
 
 	public const SLUG       = 'bignall-ol-import';
 	private const PASTE_MAX = 200;
 
+	/** The tabs' ids are this and the network, or "paste", and are also their #anchors. */
+	private const TAB = 'bignall-ol-import-';
+
 	public static function init(): void {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
+		add_action( 'load-' . Links::POST_TYPE . '_page_' . self::SLUG, array( self::class, 'oldAddress' ) );
 		add_action( 'admin_post_bignall_ol_import_offers', array( self::class, 'handleOffers' ) );
 		add_action( 'admin_post_bignall_ol_import_pasted', array( self::class, 'handlePasted' ) );
 		add_action( 'admin_post_bignall_ol_sync_now', array( self::class, 'handleSync' ) );
@@ -39,37 +45,53 @@ final class ImportPage {
 		);
 	}
 
-	public static function url( array $args = array() ): string {
-		return add_query_arg( array_merge( array( 'post_type' => Links::POST_TYPE, 'page' => self::SLUG ), $args ), admin_url( 'edit.php' ) );
+	/**
+	 * @param string                    $tab  Tab to open: a network's slug or "paste". "" for the first.
+	 * @param array<string, string|int> $args Query args.
+	 */
+	public static function url( string $tab = '', array $args = array() ): string {
+		return add_query_arg( array_merge( array( 'post_type' => Links::POST_TYPE, 'page' => self::SLUG ), $args ), admin_url( 'edit.php' ) ) . ( '' !== $tab ? '#' . self::TAB . $tab : '' );
+	}
+
+	public static function assets( string $hook ): void {
+		if ( Links::POST_TYPE . '_page_' . self::SLUG === $hook ) {
+			Tabs::enqueue();
+		}
+	}
+
+	/** Before 0.9.1 a tab's address ended in &tab=paste: send bookmarks of those to the tab. */
+	public static function oldAddress(): void {
+		$tab = sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks a tab.
+		if ( '' !== $tab ) {
+			wp_safe_redirect( self::url( $tab ) );
+			exit;
+		}
 	}
 
 	/* -------------------------------------------------------------- */
 
 	public static function render(): void {
+		$tabs = new Tabs( 'bignall-ol-import-tabs', __( 'Ways to import', 'bignall-offer-links' ) );
 		// Networks with an offers API get a tab; the rest (e.g. JVZoo) are imported by pasting links.
-		$sources = array_filter( App::instance()->sources->all(), static fn ( Source $s ): bool => $s->hasOfferApi() );
-		$tab     = sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
-		if ( 'paste' !== $tab && ! isset( $sources[ $tab ] ) ) {
-			$tab = $sources ? (string) array_key_first( $sources ) : 'paste';
+		foreach ( App::instance()->sources->all() as $slug => $source ) {
+			if ( $source->hasOfferApi() ) {
+				$tabs->tab( self::TAB . $slug, $source->label(), static fn () => self::panel( $source->label(), static fn () => self::renderSource( $source ) ) );
+			}
 		}
+		$paste = __( 'Paste links', 'bignall-offer-links' );
+		$tabs->tab( self::TAB . 'paste', $paste, static fn () => self::panel( $paste, array( self::class, 'renderPaste' ) ) );
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Import Affiliate Offers', 'bignall-offer-links' ); ?></h1>
-			<nav class="nav-tab-wrapper">
-				<?php foreach ( $sources as $slug => $source ) : ?>
-					<a href="<?php echo esc_url( self::url( array( 'tab' => $slug ) ) ); ?>" class="nav-tab <?php echo $tab === $slug ? 'nav-tab-active' : ''; ?>"><?php echo esc_html( $source->label() ); ?></a>
-				<?php endforeach; ?>
-				<a href="<?php echo esc_url( self::url( array( 'tab' => 'paste' ) ) ); ?>" class="nav-tab <?php echo 'paste' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Paste links', 'bignall-offer-links' ); ?></a>
-			</nav>
-			<?php
-			if ( 'paste' === $tab ) {
-				self::renderPaste();
-			} else {
-				self::renderSource( $sources[ $tab ] );
-			}
-			?>
+			<?php $tabs->render(); ?>
 		</div>
 		<?php
+	}
+
+	/** @param callable(): void $content Prints the rest of the tab. */
+	private static function panel( string $title, callable $content ): void {
+		echo '<h2 class="bignall-ol-tab-title">' . esc_html( $title ) . '</h2>';
+		$content();
 	}
 
 	private static function renderSource( Source $source ): void {
@@ -79,14 +101,14 @@ final class ImportPage {
 				esc_html( sprintf( /* translators: %s: network */ __( 'Add your %s API key to list your approved offers here and create cloaked links for them in one click.', 'bignall-offer-links' ), $source->label() ) ),
 				esc_url( admin_url( 'edit.php?post_type=' . Links::POST_TYPE . '&page=' . SettingsPage::SLUG ) ),
 				esc_html__( 'Add API key', 'bignall-offer-links' ),
-				esc_url( self::url( array( 'tab' => 'paste' ) ) ),
+				esc_url( '#' . self::TAB . 'paste' ),
 				esc_html__( 'Or paste links instead', 'bignall-offer-links' )
 			);
 			return;
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification -- Read-only view filters.
-		$fresh = ! empty( $_GET['refresh'] ) && check_admin_referer( 'bignall_ol_refresh_offers' );
+		$fresh = sanitize_key( wp_unslash( $_GET['refresh'] ?? '' ) ) === $source->slug() && check_admin_referer( 'bignall_ol_refresh_offers' );
 		$show  = sanitize_key( wp_unslash( $_GET['show'] ?? 'approved' ) );
 		// phpcs:enable
 
@@ -99,13 +121,13 @@ final class ImportPage {
 		$total    = count( $offers );
 		$approved = array_values( array_filter( $offers, static fn ( Offer $o ): bool => $o->isPromotable() ) );
 		$list     = 'all' === $show ? $offers : $approved;
-		$refresh  = wp_nonce_url( self::url( array( 'tab' => $source->slug(), 'refresh' => 1, 'show' => $show ) ), 'bignall_ol_refresh_offers' );
+		$refresh  = wp_nonce_url( self::url( '', array( 'refresh' => $source->slug(), 'show' => $show ) ), 'bignall_ol_refresh_offers' ) . '#' . self::TAB . $source->slug();
 		$cats     = get_terms( array( 'taxonomy' => Links::TAXONOMY, 'hide_empty' => false ) );
 		$last     = get_option( Sync::LAST_RUN_OPTION );
 		?>
 		<ul class="subsubsub">
-			<li><a href="<?php echo esc_url( self::url( array( 'tab' => $source->slug() ) ) ); ?>" class="<?php echo 'all' !== $show ? 'current' : ''; ?>"><?php esc_html_e( 'Approved only', 'bignall-offer-links' ); ?> <span class="count">(<?php echo (int) count( $approved ); ?>)</span></a> |</li>
-			<li><a href="<?php echo esc_url( self::url( array( 'tab' => $source->slug(), 'show' => 'all' ) ) ); ?>" class="<?php echo 'all' === $show ? 'current' : ''; ?>"><?php esc_html_e( 'All', 'bignall-offer-links' ); ?> <span class="count">(<?php echo (int) $total; ?>)</span></a></li>
+			<li><a href="<?php echo esc_url( self::url( $source->slug() ) ); ?>" class="<?php echo 'all' !== $show ? 'current' : ''; ?>"><?php esc_html_e( 'Approved only', 'bignall-offer-links' ); ?> <span class="count">(<?php echo (int) count( $approved ); ?>)</span></a> |</li>
+			<li><a href="<?php echo esc_url( self::url( $source->slug(), array( 'show' => 'all' ) ) ); ?>" class="<?php echo 'all' === $show ? 'current' : ''; ?>"><?php esc_html_e( 'All', 'bignall-offer-links' ); ?> <span class="count">(<?php echo (int) $total; ?>)</span></a></li>
 		</ul>
 		<form class="bignall-ol-toolbar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="bignall_ol_sync_now" />
@@ -174,7 +196,7 @@ final class ImportPage {
 				</tbody>
 			</table>
 			<?php self::importOptions( $cats ); ?>
-			<?php submit_button( __( 'Create cloaked links for selected offers', 'bignall-offer-links' ) ); ?>
+			<?php submit_button( __( 'Create cloaked links for selected offers', 'bignall-offer-links' ), 'primary', 'submit', true, array( 'id' => 'bignall-ol-import-selected' ) ); ?>
 		</form>
 		<?php
 	}
@@ -213,7 +235,7 @@ final class ImportPage {
 				?>
 			</p>
 			<?php self::importOptions( $cats ); ?>
-			<?php submit_button( __( 'Create cloaked links', 'bignall-offer-links' ) ); ?>
+			<?php submit_button( __( 'Create cloaked links', 'bignall-offer-links' ), 'primary', 'submit', true, array( 'id' => 'bignall-ol-import-pasted' ) ); ?>
 		</form>
 		<?php
 	}
@@ -245,7 +267,7 @@ final class ImportPage {
 		// phpcs:enable
 
 		$source = App::instance()->sources->get( $slug );
-		$back   = self::url( array( 'tab' => $slug ) );
+		$back   = self::url( $slug );
 		if ( ! $source || ! $selected ) {
 			Notices::flash( 'warning', __( 'No offers were selected.', 'bignall-offer-links' ) );
 			wp_safe_redirect( $back );
@@ -293,7 +315,7 @@ final class ImportPage {
 			);
 		}
 		self::flashResults( $results );
-		wp_safe_redirect( self::url( array( 'tab' => 'paste' ) ) );
+		wp_safe_redirect( self::url( 'paste' ) );
 		exit;
 	}
 

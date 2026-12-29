@@ -114,7 +114,7 @@ final class HelpPage {
 				),
 				__( 'How do I add links from a network other than WarriorPlus?', 'bignall-offer-links' ) => array(
 					/* translators: 1: link to "Import Offers → Paste links", 2: link to "See an example" */
-					sprintf( __( 'Paste them under %1$s, one per line. Put a name first if you like, as in <code>Name | URL</code>. %2$s.', 'bignall-offer-links' ), self::to( ImportPage::url( array( 'tab' => 'paste' ) ), __( 'Import Offers → Paste links', 'bignall-offer-links' ) ), self::guide( 'paste', __( 'See an example', 'bignall-offer-links' ) ) ),
+					sprintf( __( 'Paste them under %1$s, one per line. Put a name first if you like, as in <code>Name | URL</code>. %2$s.', 'bignall-offer-links' ), self::to( ImportPage::url( 'paste' ), __( 'Import Offers → Paste links', 'bignall-offer-links' ) ), self::guide( 'paste', __( 'See an example', 'bignall-offer-links' ) ) ),
 				),
 				__( 'Why isn’t a WarriorPlus offer in the list?', 'bignall-offer-links' ) => array(
 					__( 'The list shows only offers you’re approved for. Click <strong>All</strong> above it to see the ones that are waiting or paused.', 'bignall-offer-links' ),
@@ -187,7 +187,7 @@ final class HelpPage {
 				),
 				__( 'Why does it say the last sync failed?', 'bignall-offer-links' ) => array(
 					/* translators: %s: link to "Settings → WarriorPlus" */
-					sprintf( __( 'The message says what WarriorPlus answered. Most often, the API key was changed or removed there. Add the new one under %s, then click <strong>Test WarriorPlus connection</strong> at the bottom of that page.', 'bignall-offer-links' ), self::settings( 'bignall-ol-warriorplus', __( 'Settings → WarriorPlus', 'bignall-offer-links' ) ) ),
+					sprintf( __( 'The message says what WarriorPlus answered. Most often, the API key was changed or removed there. Add the new one under %s, save, then click <strong>Test WarriorPlus connection</strong> beside it.', 'bignall-offer-links' ), self::settings( 'bignall-ol-warriorplus', __( 'Settings → WarriorPlus', 'bignall-offer-links' ) ) ),
 				),
 				__( 'Will the sync change names I’ve given my links?', 'bignall-offer-links' ) => array(
 					__( 'No. It only renames links that still have the name WarriorPlus gave them.', 'bignall-offer-links' ),

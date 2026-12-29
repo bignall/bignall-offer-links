@@ -119,6 +119,7 @@ With Bignall Recommendation Shelf active:
 * Offer Links → Shelf Sync: copy categories, and networks and link sources, from one plugin to the other. You choose what to copy, and nothing is deleted.
 Also:
 * The Offer Links list has more room for titles.
+* Import Offers and Settings have tabs that switch without reloading the page. The uninstall setting has a tab of its own, and Test WarriorPlus connection is beside the API key.
 
 = 0.8.0 =
 * Setup Checklist: the steps from a new install to working links, with your progress in the menu. Steps tick themselves when they're done. Once you're finished, or if you hide it, it leaves the menu.

@@ -91,7 +91,7 @@ final class ShelfPage {
 	/** One tab: its own form, so Sync only does what's on that tab. */
 	private static function panel( string $kind, string $title ): void {
 		?>
-		<h2 class="bignall-ol-shelf__title"><?php echo esc_html( $title ); ?></h2>
+		<h2 class="bignall-ol-tab-title"><?php echo esc_html( $title ); ?></h2>
 		<p class="bignall-ol-intro">
 			<?php
 			echo esc_html(

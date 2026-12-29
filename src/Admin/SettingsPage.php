@@ -12,17 +12,21 @@ namespace BignallOL\Admin;
 use BignallOL\Links;
 use BignallOL\Settings;
 use BignallOL\Sources\WarriorPlus\ApiClient;
+use BignallOL\Vendor\Bignall\WPFoundation\Admin\Tabs;
 use BignallOL\Vendor\Bignall\WPFoundation\Plugin;
 
 final class SettingsPage {
 
 	public const SLUG = 'bignall-ol-settings';
 
+	private const TEST_FORM = 'bignall-ol-test-api';
+
 	private static Plugin $plugin;
 
 	public static function init( Plugin $plugin ): void {
 		self::$plugin = $plugin;
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_action( 'admin_post_bignall_ol_test_api', array( self::class, 'handleTest' ) );
 		add_filter( 'plugin_action_links_' . $plugin->basename(), array( self::class, 'pluginLinks' ) );
 		add_filter( 'plugin_row_meta', array( self::class, 'rowMeta' ), 10, 2 );
@@ -30,6 +34,12 @@ final class SettingsPage {
 
 	public static function url(): string {
 		return admin_url( 'edit.php?post_type=' . Links::POST_TYPE . '&page=' . self::SLUG );
+	}
+
+	public static function assets( string $hook ): void {
+		if ( Links::POST_TYPE . '_page_' . self::SLUG === $hook ) {
+			Tabs::enqueue();
+		}
 	}
 
 	public static function menu(): void {
@@ -120,26 +130,52 @@ final class SettingsPage {
 	}
 
 	public static function render(): void {
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Offer Links Settings', 'bignall-offer-links' ); ?></h1>
+			<?php settings_errors(); ?>
+			<form method="post" action="options.php">
+				<?php
+				settings_fields( Settings::GROUP );
+				( new Tabs( 'bignall-ol-settings-tabs', __( 'Settings sections', 'bignall-offer-links' ) ) )
+					->tab( 'bignall-ol-settings-general', __( 'General', 'bignall-offer-links' ), array( self::class, 'renderGeneral' ) )
+					->tab( 'bignall-ol-settings-uninstall', __( 'Uninstall', 'bignall-offer-links' ), array( self::class, 'renderUninstall' ) )
+					->footer( static fn () => submit_button() )
+					->warnOnLeave()
+					->render();
+				?>
+			</form>
+
+			<?php // The button for this is beside the API key: a form can't be inside another form. ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="<?php echo esc_attr( self::TEST_FORM ); ?>">
+				<input type="hidden" name="action" value="bignall_ol_test_api" />
+				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'bignall_ol_test_api' ) ); ?>" />
+			</form>
+
+			<?php self::companions(); ?>
+		</div>
+		<?php
+	}
+
+	/** A checkbox for an on/off setting. */
+	private static function flag( string $key, string $label ): void {
+		printf(
+			'<label><input type="checkbox" name="%s[%s]" value="1" %s /> %s</label><br>',
+			esc_attr( Settings::OPTION ),
+			esc_attr( $key ),
+			checked( (int) Settings::get( $key ), 1, false ),
+			esc_html( $label )
+		);
+	}
+
+	public static function renderGeneral(): void {
 		$s         = Settings::all();
 		$name      = Settings::OPTION;
 		$key_const = defined( Settings::API_KEY_CONSTANT ) || defined( 'ALC_WARRIORPLUS_API_KEY' );
 		$has_key   = '' !== Settings::warriorPlusApiKey();
-		$flag      = static function ( string $key, string $label ) use ( $s, $name ): void {
-			printf(
-				'<label><input type="checkbox" name="%s[%s]" value="1" %s /> %s</label><br>',
-				esc_attr( $name ),
-				esc_attr( $key ),
-				checked( (int) $s[ $key ], 1, false ),
-				esc_html( $label )
-			);
-		};
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Offer Links Settings', 'bignall-offer-links' ); ?></h1>
-			<form method="post" action="options.php">
-				<?php settings_fields( Settings::GROUP ); ?>
-
-				<h2 id="bignall-ol-warriorplus">WarriorPlus</h2>
+				<h2 class="bignall-ol-tab-title"><?php esc_html_e( 'General settings', 'bignall-offer-links' ); ?></h2>
+				<h3 id="bignall-ol-warriorplus">WarriorPlus</h3>
 				<table class="form-table">
 					<tr>
 						<th><label for="bignall_ol_wp_api_key"><?php esc_html_e( 'API key', 'bignall-offer-links' ); ?></label></th>
@@ -164,20 +200,26 @@ final class SettingsPage {
 									?>
 								</p>
 							<?php endif; ?>
+							<?php if ( $has_key ) : ?>
+								<p><button type="submit" class="button" form="<?php echo esc_attr( self::TEST_FORM ); ?>"><?php esc_html_e( 'Test WarriorPlus connection', 'bignall-offer-links' ); ?></button></p>
+								<?php if ( ! $key_const ) : ?>
+									<p class="description"><?php esc_html_e( 'This tests the saved key, so save a new one first.', 'bignall-offer-links' ); ?></p>
+								<?php endif; ?>
+							<?php endif; ?>
 						</td>
 					</tr>
 					<tr id="bignall-ol-sync">
 						<th><?php esc_html_e( 'Sync', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
-							$flag( 'auto_sync', __( 'Check my offers twice a day and update links (new affiliate URLs, renamed offers, paused or ended offers)', 'bignall-offer-links' ) );
-							$flag( 'auto_create', __( 'Also create links automatically for newly approved offers', 'bignall-offer-links' ) );
+							self::flag( 'auto_sync', __( 'Check my offers twice a day and update links (new affiliate URLs, renamed offers, paused or ended offers)', 'bignall-offer-links' ) );
+							self::flag( 'auto_create', __( 'Also create links automatically for newly approved offers', 'bignall-offer-links' ) );
 							?>
 						</td>
 					</tr>
 				</table>
 
-				<h2><?php esc_html_e( 'Links', 'bignall-offer-links' ); ?></h2>
+				<h3><?php esc_html_e( 'Links', 'bignall-offer-links' ); ?></h3>
 				<table class="form-table">
 					<tr>
 						<th><label for="bignall_ol_prefix"><?php esc_html_e( 'Link prefix', 'bignall-offer-links' ); ?></label></th>
@@ -207,9 +249,9 @@ final class SettingsPage {
 						<th><?php esc_html_e( 'Shortcode links', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
-							$flag( 'nofollow', __( 'Add rel="nofollow"', 'bignall-offer-links' ) );
-							$flag( 'sponsored', __( 'Add rel="sponsored" (Google’s recommendation for affiliate links)', 'bignall-offer-links' ) );
-							$flag( 'new_tab', __( 'Open in a new tab', 'bignall-offer-links' ) );
+							self::flag( 'nofollow', __( 'Add rel="nofollow"', 'bignall-offer-links' ) );
+							self::flag( 'sponsored', __( 'Add rel="sponsored" (Google’s recommendation for affiliate links)', 'bignall-offer-links' ) );
+							self::flag( 'new_tab', __( 'Open in a new tab', 'bignall-offer-links' ) );
 							?>
 						</td>
 					</tr>
@@ -217,30 +259,21 @@ final class SettingsPage {
 						<th><?php esc_html_e( 'Tracking', 'bignall-offer-links' ); ?></th>
 						<td>
 							<?php
-							$flag( 'track_clicks', __( 'Count clicks', 'bignall-offer-links' ) );
-							$flag( 'ignore_bots', __( 'Ignore bots and link previews', 'bignall-offer-links' ) );
-							$flag( 'pass_query', __( 'Pass query-string parameters through to the destination', 'bignall-offer-links' ) );
+							self::flag( 'track_clicks', __( 'Count clicks', 'bignall-offer-links' ) );
+							self::flag( 'ignore_bots', __( 'Ignore bots and link previews', 'bignall-offer-links' ) );
+							self::flag( 'pass_query', __( 'Pass query-string parameters through to the destination', 'bignall-offer-links' ) );
 							?>
 						</td>
 					</tr>
-					<tr id="bignall-ol-uninstall">
-						<th><?php esc_html_e( 'Uninstall', 'bignall-offer-links' ); ?></th>
-						<td><?php $flag( 'remove_data', __( 'Delete all links, click history and settings when the plugin is deleted', 'bignall-offer-links' ) ); ?></td>
-					</tr>
 				</table>
-				<?php submit_button(); ?>
-			</form>
+		<?php
+	}
 
-			<?php if ( $has_key ) : ?>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="bignall_ol_test_api" />
-					<?php wp_nonce_field( 'bignall_ol_test_api' ); ?>
-					<?php submit_button( __( 'Test WarriorPlus connection', 'bignall-offer-links' ), 'secondary', 'submit', false ); ?>
-				</form>
-			<?php endif; ?>
-
-			<?php self::companions(); ?>
-		</div>
+	public static function renderUninstall(): void {
+		?>
+		<h2 class="bignall-ol-tab-title"><?php esc_html_e( 'Uninstall settings', 'bignall-offer-links' ); ?></h2>
+		<p><?php esc_html_e( 'Turning the plugin off always keeps everything. Deleting it does too, unless you tick this box.', 'bignall-offer-links' ); ?></p>
+		<p id="bignall-ol-uninstall"><?php self::flag( 'remove_data', __( 'Delete all links, click history and settings when the plugin is deleted', 'bignall-offer-links' ) ); ?></p>
 		<?php
 	}
 }
