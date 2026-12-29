@@ -34,7 +34,6 @@ final class App {
 
 		self::$instance = new self( $plugin, $sources );
 
-
 		Links::init();
 		Networks::init();
 		Redirector::init();
@@ -48,6 +47,8 @@ final class App {
 			Admin\LinkEditor::init();
 			Admin\NetworksPage::init();
 			Admin\ImportPage::init();
+			Admin\ShelfPage::init();
+			Admin\ShelfItems::init();
 			Admin\SettingsPage::init( $plugin );
 			Admin\SetupPage::init();
 			Admin\HelpPage::init();

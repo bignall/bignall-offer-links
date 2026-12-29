@@ -5,7 +5,7 @@ Tags: affiliate links, link cloaking, redirect, click tracking, affiliate market
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ Bignall Offer Links gives each affiliate offer a short link on your own site, su
 * **Networks and categories.** Each link gets its network from its address (Amazon, ClickBank, JVZoo, Walmart, WarriorPlus and more), or choose one yourself. Filter your links by network, by category or both, and add your own networks.
 * **Redirects your way**: 301, 302 or 307, for the whole site or one link. Search engines are told not to index the links.
 * **Shortcode** for posts and pages, with rel="nofollow sponsored" added for you.
+* **Works with Recommendation Shelf.** If you use Bignall Recommendation Shelf, make an item from any link in one click, see which links have items, and sync your categories and networks between the two plugins.
 * **A setup checklist** that ticks off each step as you finish it, and a Help page with answers that link to the setting you need.
 
 "Cloaking" here means a short address on your own site that redirects to the offer. Everyone is sent to the same place. Keep your affiliate disclosures, and check the rules of each network and ad platform before you use these links: Amazon, for example, requires that people can tell a link goes to Amazon.
@@ -110,6 +111,14 @@ Visitors who click a link are redirected to the address you set. The plugin itse
 Offer Link Cloaker is now Bignall Offer Links. Your links, clicks and settings move over. Update Bignall Recommendation Shelf to 0.16.1 first if you use it.
 
 == Changelog ==
+
+= 0.9.0 =
+With Bignall Recommendation Shelf active:
+* Create a Recommendation Shelf item from a link, on its edit screen or in the Offer Links list. You get a draft with the link's name, short description, categories and cloaked link.
+* The Offer Links list shows which links have an item, and links to it.
+* Offer Links → Shelf Sync: copy categories, and networks and link sources, from one plugin to the other. You choose what to copy, and nothing is deleted.
+Also:
+* The Offer Links list has more room for titles.
 
 = 0.8.0 =
 * Setup Checklist: the steps from a new install to working links, with your progress in the menu. Steps tick themselves when they're done. Once you're finished, or if you hide it, it leaves the menu.

@@ -13,6 +13,7 @@ namespace BignallOL\Admin;
 use BignallOL\App;
 use BignallOL\Links;
 use BignallOL\Settings;
+use BignallOL\Shelf;
 use BignallOL\Sync;
 
 final class HelpPage {
@@ -148,6 +149,16 @@ final class HelpPage {
 				),
 				__( 'Do I need to tell people these are affiliate links?', 'bignall-offer-links' ) => array(
 					__( 'Yes. Most networks ask for it, and so does the law in many countries. Say so near the links, in plain words. The shortcode adds the tags search engines ask for, but readers can’t see those.', 'bignall-offer-links' ),
+				),
+			),
+			__( 'Recommendation Shelf', 'bignall-offer-links' ) => array(
+				__( 'How do I turn a link into a Recommendation Shelf item?', 'bignall-offer-links' ) => array(
+					/* translators: %s: link to "All Offer Links" */
+					sprintf( __( 'With Recommendation Shelf active, click <strong>Create item</strong> beside the link in %s, or <strong>Create Recommendation Shelf item</strong> when you edit it. You get a draft with the link’s name, short description and categories, ready for a photo.', 'bignall-offer-links' ), self::to( admin_url( 'edit.php?post_type=' . Links::POST_TYPE ), __( 'All Offer Links', 'bignall-offer-links' ) ) ),
+				),
+				__( 'How do I keep categories and networks the same in both plugins?', 'bignall-offer-links' ) => array(
+					/* translators: %s: "Shelf Sync", a link when that page is available */
+					sprintf( __( 'Open %s, tick what to copy and click Sync. It’s in the Offer Links menu while Recommendation Shelf is active. Run it again whenever you add more: it doesn’t happen by itself, and nothing is deleted.', 'bignall-offer-links' ), Shelf::active() ? self::to( ShelfPage::url(), __( 'Shelf Sync', 'bignall-offer-links' ) ) : __( 'Shelf Sync', 'bignall-offer-links' ) ),
 				),
 			),
 			__( 'Clicks', 'bignall-offer-links' ) => array(
