@@ -39,3 +39,11 @@
 .bignall-ol-shelf__names { table-layout: fixed; }
 .bignall-ol-shelf__names select { width: 100%; max-width: 320px; }
 .wpf-tabs__frame > .submit { margin: 0; padding: 0 24px 24px; }
+
+.bignall-ol-warning { width: calc(100% - 32px); max-width: 520px; box-sizing: border-box; padding: 24px 28px; border: 0; border-top: 4px solid #d63638; border-radius: 6px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
+.bignall-ol-warning::backdrop { background: rgba(0, 0, 0, 0.6); }
+.bignall-ol-warning h2 { margin-top: 0; }
+.bignall-ol-warning ul { margin-left: 20px; list-style: disc; }
+.bignall-ol-warning__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 20px 0 12px; }
+.wp-core-ui .button.bignall-ol-warning__delete { border-color: #b32d2e; background: #fff; color: #b32d2e; }
+.wp-core-ui .button.bignall-ol-warning__delete:hover, .wp-core-ui .button.bignall-ol-warning__delete:focus { border-color: #8a2424; background: #b32d2e; color: #fff; }

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace BignallOL\Admin;
 
+use BignallOL\App;
 use BignallOL\Links;
 use BignallOL\Settings;
 use BignallOL\Sources\WarriorPlus\ApiClient;
@@ -38,7 +39,7 @@ final class SettingsPage {
 
 	public static function assets( string $hook ): void {
 		if ( Links::POST_TYPE . '_page_' . self::SLUG === $hook ) {
-			Tabs::enqueue();
+			wp_enqueue_script( 'bignall-ol-settings', App::url( 'assets/settings.js' ), array( Tabs::enqueue() ), App::version(), true );
 		}
 	}
 
@@ -134,12 +135,12 @@ final class SettingsPage {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Offer Links Settings', 'bignall-offer-links' ); ?></h1>
 			<?php settings_errors(); ?>
-			<form method="post" action="options.php">
+			<form method="post" action="options.php" id="bignall-ol-settings-form">
 				<?php
 				settings_fields( Settings::GROUP );
 				( new Tabs( 'bignall-ol-settings-tabs', __( 'Settings sections', 'bignall-offer-links' ) ) )
 					->tab( 'bignall-ol-settings-general', __( 'General', 'bignall-offer-links' ), array( self::class, 'renderGeneral' ) )
-					->tab( 'bignall-ol-settings-uninstall', __( 'Uninstall', 'bignall-offer-links' ), array( self::class, 'renderUninstall' ) )
+					->tab( 'bignall-ol-settings-uninstall', __( 'Uninstall', 'bignall-offer-links' ), array( self::class, 'renderUninstall' ), attention: (bool) Settings::get( 'remove_data' ) )
 					->footer( static fn () => submit_button() )
 					->warnOnLeave()
 					->render();
@@ -152,8 +153,40 @@ final class SettingsPage {
 				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'bignall_ol_test_api' ) ); ?>" />
 			</form>
 
+			<?php self::uninstallWarning(); ?>
 			<?php self::companions(); ?>
 		</div>
+		<?php
+	}
+
+	/** Asked by settings.js before saving with the uninstall box ticked. */
+	private static function uninstallWarning(): void {
+		$count = array_sum( array_map( 'intval', array_diff_key( (array) wp_count_posts( Links::POST_TYPE ), array( 'auto-draft' => 0 ) ) ) );
+		?>
+		<dialog id="bignall-ol-uninstall-warning" class="bignall-ol-warning" aria-labelledby="bignall-ol-uninstall-warning-title" data-mark="<?php esc_attr_e( 'Deleting the plugin will delete your data', 'bignall-offer-links' ); ?>">
+			<h2 id="bignall-ol-uninstall-warning-title"><?php esc_html_e( 'Are you sure you want your links deleted?', 'bignall-offer-links' ); ?></h2>
+			<p><?php esc_html_e( 'You ticked “Delete all links, click history and settings”. If you save this and later delete Bignall Offer Links from this site, you’ll lose:', 'bignall-offer-links' ); ?></p>
+			<ul>
+				<?php if ( $count ) : ?>
+					<li>
+						<?php
+						/* translators: %s: number of links */
+						echo esc_html( sprintf( _n( '%s offer link, with its categories and networks', 'All %s offer links, with their categories and networks', $count, 'bignall-offer-links' ), number_format_i18n( $count ) ) );
+						?>
+					</li>
+				<?php endif; ?>
+				<li><?php esc_html_e( 'Your whole click history', 'bignall-offer-links' ); ?></li>
+				<li><?php esc_html_e( 'Your settings, including your saved API key', 'bignall-offer-links' ); ?></li>
+			</ul>
+			<p><strong><?php esc_html_e( 'Links you’ve already shared will stop working, and this can’t be undone.', 'bignall-offer-links' ); ?></strong></p>
+			<p><?php esc_html_e( 'Nothing is deleted today, and turning the plugin off never deletes anything.', 'bignall-offer-links' ); ?></p>
+			<p class="bignall-ol-warning__buttons">
+				<button type="button" class="button button-primary" data-answer="keep" autofocus><?php esc_html_e( 'Keep my data', 'bignall-offer-links' ); ?></button>
+				<button type="button" class="button bignall-ol-warning__delete" data-answer="delete"><?php esc_html_e( 'Yes, delete it all with the plugin', 'bignall-offer-links' ); ?></button>
+				<button type="button" class="button-link" data-answer="back"><?php esc_html_e( 'Go back', 'bignall-offer-links' ); ?></button>
+			</p>
+			<p class="description"><?php esc_html_e( '“Keep my data” unticks the box and saves your other changes. “Go back” saves nothing.', 'bignall-offer-links' ); ?></p>
+		</dialog>
 		<?php
 	}
 
