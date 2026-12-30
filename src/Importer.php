@@ -139,7 +139,8 @@ final class Importer {
 			}
 			$existing = Links::findExisting( $offer->source, $offer->offerId, $offer->affiliateUrl );
 			if ( $existing ) {
-				$renamed = '' !== $name && self::repairPlaceholderTitle( $existing, $name );
+				// Anyone who can add links can paste one that's already here, so check they may change it.
+				$renamed = '' !== $name && current_user_can( 'edit_post', $existing ) && self::repairPlaceholderTitle( $existing, $name );
 				$results[] = self::result( $offer, $renamed ? 'renamed' : 'exists', $existing );
 				continue;
 			}

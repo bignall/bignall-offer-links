@@ -91,7 +91,11 @@ final class Shelf {
 
 		$terms      = get_the_terms( $link_id, Links::TAXONOMY );
 		$categories = array();
+		$paired     = current_user_can( 'manage_categories' ) ? null : ShelfSync::categoryPairs();
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+			if ( null !== $paired && ! isset( $paired[ $term->term_id ] ) ) {
+				continue; // It would need a new item category, which this user can't add.
+			}
 			$category = ShelfSync::shelfCategory( $term->term_id );
 			if ( ! is_wp_error( $category ) ) {
 				$categories[] = $category;

@@ -5,7 +5,7 @@ Tags: affiliate links, link cloaking, redirect, click tracking, affiliate market
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.9.2
+Stable tag: 0.9.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,10 @@ Visitors who click a link are redirected to the address you set. The plugin itse
 Offer Link Cloaker is now Bignall Offer Links. Your links, clicks and settings move over. Update Bignall Recommendation Shelf to 0.16.1 first if you use it.
 
 == Changelog ==
+
+= 0.9.3 =
+* Pasting a link that's already on the site only renames it if you're allowed to edit that link.
+* Making a Recommendation Shelf item from a link only adds new item categories if you're allowed to manage categories.
 
 = 0.9.2 =
 With Bignall Recommendation Shelf active:
